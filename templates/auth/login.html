@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div style="max-width:440px;margin:1.25rem auto;">
+    <div class="card">
+        <h1 style="margin-top:0;">Sign In</h1>
+        <p class="muted" style="font-size:0.88rem;">Access your CleanCampus account to track reports, dispatch crews, or manage campus analytics.</p>
+
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input id="email" name="email" type="email" class="form-control" required autocomplete="email" placeholder="you@cleancampus.edu">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;min-height:44px;">Sign In</button>
+        </form>
+
+        <p class="muted" style="margin-top:1rem;margin-bottom:0;font-size:0.86rem;text-align:center;">
+            New student? <a href="{{ url_for('auth.register') }}">Create an account</a>
+        </p>
+        <p class="muted" style="margin-top:0.55rem;margin-bottom:0;font-size:0.78rem;text-align:center;">
+            Admin &amp; Cleaning Staff sign in here with credentials issued by the administrator.
+        </p>
+    </div>
+</div>
+{% endblock %}

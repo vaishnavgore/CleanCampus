@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Reports Feed{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Reports Feed</h1>
+        <p>Track, upvote, or navigate to any reported spot.</p>
+    </div>
+    <a href="{{ url_for('main.report') }}" class="btn btn-sm btn-primary">+ New Report</a>
+</div>
+
+<form method="get" class="card" style="margin-bottom:1rem;padding:0.9rem;">
+    <div class="grid-2" style="gap:0.6rem;margin-bottom:0.65rem;">
+        <input type="text" name="q" class="form-control" placeholder="Search ticket ID, area, keyword..." value="{{ filters.q }}">
+        <div class="flex-wrap" style="flex-wrap:nowrap;">
+            <select name="area" class="form-control">
+                <option value="">All Areas</option>
+                {% for a in campus_areas %}
+                    <option value="{{ a }}" {% if filters.area == a %}selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+            <select name="sort" class="form-control">
+                <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest</option>
+                <option value="severity" {% if filters.sort == 'severity' %}selected{% endif %}>Severity</option>
+                <option value="upvotes" {% if filters.sort == 'upvotes' %}selected{% endif %}>Upvotes</option>
+            </select>
+            <button type="submit" class="btn btn-primary">Go</button>
+        </div>
+    </div>
+    <div class="chip-row">
+        <a href="{{ url_for('main.status', q=filters.q, area=filters.area, sort=filters.sort) }}"
+           class="chip {% if not filters.status %}active{% endif %}">All</a>
+        {% for s in status_levels %}
+            <a href="{{ url_for('main.status', status=s, q=filters.q, area=filters.area, sort=filters.sort) }}"
+               class="chip {% if filters.status == s %}active{% endif %}">{{ s }}</a>
+        {% endfor %}
+    </div>
+</form>
+
+{% if reports %}
+    <div class="grid-3">
+        {% for r in reports %}
+            <article class="card card-hover card-report">
+                <div class="card-report-body">
+                    {% if r.image_path %}
+                        <img class="report-thumb" src="{{ url_for('static', filename='uploads/reports/' + r.image_path) }}" alt="Reported issue">
+                    {% else %}
+                        <div class="report-thumb-placeholder">📍 {{ r.area }} · {{ r.category }}</div>
+                    {% endif %}
+                    <div class="flex-between" style="margin-bottom:0.35rem;">
+                        <strong>{{ r.area }}</strong>
+                        <span class="badge badge-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span>
+                    </div>
+                    <div class="flex-wrap" style="margin-bottom:0.45rem;">
+                        <span class="badge sev-{{ r.severity|lower }}">{{ r.severity }}</span>
+                        <span class="muted" style="font-size:0.76rem;">{{ r.ticket_code }}</span>
+                        {% if r.latitude and r.longitude %}
+                            <span class="muted" style="font-size:0.74rem;">· 📍 {{ r.location_source|upper }}</span>
+                        {% endif %}
+                    </div>
+                    <p style="margin:0 0 0.55rem;font-size:0.87rem;color:var(--text-muted);">{{ r.description }}</p>
+                    <div class="muted" style="font-size:0.76rem;">
+                        {{ r.reporter_name }} · {{ r.created_at|dt }}
+                    </div>
+                </div>
+                <div class="card-report-footer">
+                    <button type="button" class="btn btn-sm btn-outline" data-upvote-id="{{ r.id }}">
+                        👍 <span data-upvote-count>{{ r.upvotes }}</span>
+                    </button>
+                    <div class="flex-wrap">
+                        <a href="{{ url_for('main.report_detail', report_id=r.id) }}" class="btn btn-sm btn-outline">Details</a>
+                        {% if r.latitude and r.longitude %}
+                            <a href="https://www.google.com/maps/dir/?api=1&destination={{ r.latitude }},{{ r.longitude }}&travelmode=walking"
+                               target="_blank" rel="noopener" class="btn btn-sm btn-info">Go</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card muted">No reports match your current filters.</div>
+{% endif %}
+{% endblock %}

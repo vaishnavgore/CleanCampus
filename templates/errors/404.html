@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:520px;margin:2rem auto;text-align:center;">
+    <h1>404 · Page Not Found</h1>
+    <p class="muted">The page or ticket you requested does not exist.</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return Home</a>
+</div>
+{% endblock %}

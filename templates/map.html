@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Cleanup Map{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Cleanup Map</h1>
+        <p>Nearest spots ranked by live GPS. Tap <strong>Navigate Here</strong> for walking directions.</p>
+    </div>
+    <div class="flex-wrap">
+        <select id="map-status-filter" class="form-control" style="width:auto;min-height:36px;">
+            <option value="OPEN" selected>Open Spots</option>
+            <option value="Pending">Pending</option>
+            <option value="Assigned">Assigned</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+            <option value="ALL">All</option>
+        </select>
+        <button type="button" id="btn-locate-me" class="btn btn-sm btn-primary">📍 My GPS</button>
+    </div>
+</div>
+
+<div class="map-legend">
+    <span><span class="legend-dot" style="background:#d97706;"></span>Pending</span>
+    <span><span class="legend-dot" style="background:#2563eb;"></span>Assigned</span>
+    <span><span class="legend-dot" style="background:#7c3aed;"></span>In Progress</span>
+    <span><span class="legend-dot" style="background:#059669;"></span>Resolved</span>
+    <span><span class="legend-dot" style="background:#0ea5e9;"></span>You</span>
+</div>
+
+<div id="nav-route-banner" class="gps-banner">
+    <span>Detecting your live GPS...</span>
+</div>
+
+<div class="map-layout">
+    <div id="spots-sidebar" class="spot-list">
+        <div class="card muted">Loading spots...</div>
+    </div>
+    <div class="card" style="padding:0.4rem;">
+        <div id="cleanup-nav-map" class="map-box map-box-lg"
+             data-default-lat="{{ campus_lat }}"
+             data-default-lng="{{ campus_lng }}"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script id="map-reports-data" type="application/json">{{ map_reports|tojson }}</script>
+<script src="{{ url_for('static', filename='js/navigation_map.js') }}"></script>
+{% endblock %}

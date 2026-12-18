@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ report.ticket_code }}{% endblock %}
+
+{% block content %}
+<div class="flex-between" style="margin-bottom:1rem;">
+    <div>
+        <a href="{{ url_for('main.status') }}" class="muted">&larr; Back to All Reports</a>
+        <h1 style="margin:0.25rem 0 0;">{{ report.ticket_code }} · {{ report.area }}</h1>
+    </div>
+    <div class="flex-wrap">
+        <span class="badge badge-{{ report.status|lower|replace(' ', '-') }}">{{ report.status }}</span>
+        <span class="badge sev-{{ report.severity|lower }}">{{ report.severity }}</span>
+        <button type="button" class="btn btn-sm btn-outline" data-upvote-id="{{ report.id }}">
+            👍 Confirm Issue (<span data-upvote-count>{{ report.upvotes }}</span>)
+        </button>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3 style="margin-top:0;">Issue Overview</h3>
+        <p><strong>Category:</strong> {{ report.category }}</p>
+        <p><strong>Reporter:</strong> {{ report.reporter_name }} ({{ report.department }})</p>
+        <p><strong>Assigned Crew:</strong> {{ report.assigned_name or 'Awaiting Assignment' }}</p>
+        <p><strong>Submitted:</strong> {{ report.created_at|dt }}</p>
+        {% if report.resolved_at %}
+            <p><strong>Resolved:</strong> {{ report.resolved_at|dt }}</p>
+        {% endif %}
+        <p><strong>Description:</strong><br>{{ report.description }}</p>
+
+        {% if report.image_path or report.resolved_image_path %}
+            <div class="grid-2" style="gap:0.75rem;margin-top:1rem;">
+                {% if report.image_path %}
+                    <div>
+                        <strong style="font-size:0.84rem;">Before (Reported Photo)</strong>
+                        <img class="preview-img" src="{{ url_for('static', filename='uploads/reports/' + report.image_path) }}" alt="Before photo">
+                    </div>
+                {% endif %}
+                {% if report.resolved_image_path %}
+                    <div>
+                        <strong style="font-size:0.84rem;">After (Cleanup Proof)</strong>
+                        <img class="preview-img" src="{{ url_for('static', filename='uploads/resolved/' + report.resolved_image_path) }}" alt="After photo">
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:0.75rem;">
+            <h3 style="margin:0;">Exact Location &amp; Navigation</h3>
+            {% if report.latitude and report.longitude %}
+                <div class="flex-wrap">
+                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ report.latitude }},{{ report.longitude }}&travelmode=walking"
+                       target="_blank" rel="noopener" class="btn btn-sm btn-primary">🧭 Google Maps Directions</a>
+                    <a href="{{ url_for('main.live_map') }}" class="btn btn-sm btn-outline">Open Full Map</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if report.latitude and report.longitude %}
+            <div id="detail-map" class="map-box" style="height:260px;"></div>
+            <p class="muted" style="font-size:0.82rem;margin-top:0.5rem;">
+                Coordinates: {{ "%.6f"|format(report.latitude) }}, {{ "%.6f"|format(report.longitude) }} (Source: {{ report.location_source|upper }})
+            </p>
+        {% else %}
+            <p class="muted">No GPS coordinates were attached to this report.</p>
+        {% endif %}
+
+        <h3 style="margin-top:1.25rem;">Activity Timeline</h3>
+        <div class="timeline">
+            {% for log in logs %}
+                <div class="timeline-item">
+                    <strong>{{ log.action }}</strong> <span class="muted" style="font-size:0.82rem;">by {{ log.actor_name }} · {{ log.created_at|dt }}</span>
+                    {% if log.note %}
+                        <div class="muted" style="font-size:0.85rem;">{{ log.note }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if report.latitude and report.longitude %}
+<script>
+(function () {
+    const map = L.map("detail-map").setView([{{ report.latitude }}, {{ report.longitude }}], 18);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+    const marker = L.marker([{{ report.latitude }}, {{ report.longitude }}]).addTo(map);
+    const popupEl = document.createElement("div");
+    const titleEl = document.createElement("strong");
+    titleEl.textContent = {{ report.ticket_code|tojson }};
+    popupEl.appendChild(titleEl);
+    popupEl.appendChild(document.createElement("br"));
+    popupEl.appendChild(document.createTextNode({{ report.area|tojson }}));
+    marker.bindPopup(popupEl).openPopup();
+})();
+</script>
+{% endif %}
+{% endblock %}

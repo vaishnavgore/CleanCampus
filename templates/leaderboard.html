@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Eco-Points Leaderboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Campus Eco-Champions Leaderboard</h1>
+        <p>Students earn +15 Eco-Points per verified report; housekeeping staff earn +25 Eco-Points per resolved cleanup.</p>
+    </div>
+</div>
+
+<div class="grid-2" style="margin-bottom:1.25rem;">
+    <div class="card">
+        <h3 style="margin-top:0;">🏅 Top Student Reporters</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Rank</th><th>Student</th><th>Department</th><th>Reports</th><th>Eco-Points</th></tr>
+                </thead>
+                <tbody>
+                    {% for s in top_students %}
+                        <tr>
+                            <td><strong>#{{ loop.index }}</strong></td>
+                            <td>{{ s.name }}</td>
+                            <td class="muted">{{ s.department }}</td>
+                            <td>{{ s.total_reports }}</td>
+                            <td><span class="badge badge-resolved">{{ s.eco_points }} pts</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">🧹 Cleaning Crew Impact</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Rank</th><th>Staff Member</th><th>Unit</th><th>Resolved</th><th>Points</th></tr>
+                </thead>
+                <tbody>
+                    {% for st in top_staff %}
+                        <tr>
+                            <td><strong>#{{ loop.index }}</strong></td>
+                            <td>{{ st.name }}</td>
+                            <td class="muted">{{ st.department }}</td>
+                            <td>{{ st.resolved_count or 0 }}</td>
+                            <td><span class="badge badge-assigned">{{ st.eco_points }} pts</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-top:0;">📍 Zone Cleanliness Breakdown</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Campus Area</th><th>Total Reports</th><th>Resolved</th><th>Resolution Rate</th></tr>
+            </thead>
+            <tbody>
+                {% for a in area_summary %}
+                    {% set pct = ((a.resolved / a.total) * 100)|round|int if a.total else 0 %}
+                    <tr>
+                        <td><strong>{{ a.area }}</strong></td>
+                        <td>{{ a.total }}</td>
+                        <td>{{ a.resolved }}</td>
+                        <td>{{ pct }}%</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Staff Cleanup Queue{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Cleaning Staff Field Queue</h1>
+        <p>Sort open spots by your live GPS distance, navigate to the exact pin, and upload "After" proof when resolved.</p>
+    </div>
+    <div class="flex-wrap">
+        <button type="button" id="btn-sort-nearby" class="btn btn-info">📍 Sort Nearest to Me</button>
+        <a href="{{ url_for('staff.dashboard', scope='open') }}" class="btn btn-sm {% if scope == 'open' %}btn-primary{% else %}btn-outline{% endif %}">Open Tasks</a>
+        <a href="{{ url_for('staff.dashboard', scope='all') }}" class="btn btn-sm {% if scope == 'all' %}btn-primary{% else %}btn-outline{% endif %}">All Tasks</a>
+        <a href="{{ url_for('main.live_map') }}" class="btn btn-sm btn-outline">🗺️ Route Map</a>
+    </div>
+</div>
+
+{% if user_lat and user_lng %}
+    <div class="gps-banner">
+        <span><strong>Sorted by live GPS:</strong> {{ "%.5f"|format(user_lat) }}, {{ "%.5f"|format(user_lng) }}</span>
+        <a href="{{ url_for('staff.dashboard', scope=scope) }}" class="btn btn-sm btn-outline">Clear GPS Sort</a>
+    </div>
+{% endif %}
+
+<div class="grid-2">
+    {% for t in tasks %}
+        <article class="card">
+            <div class="flex-between" style="margin-bottom:0.45rem;">
+                <strong>{{ t.ticket_code }} · {{ t.area }}</strong>
+                <div class="flex-wrap">
+                    <span class="badge sev-{{ t.severity|lower }}">{{ t.severity }}</span>
+                    <span class="badge badge-{{ t.status|lower|replace(' ', '-') }}">{{ t.status }}</span>
+                </div>
+            </div>
+
+            <div class="muted" style="font-size:0.84rem;margin-bottom:0.5rem;">
+                {{ t.category }} · Assigned: <strong>{{ t.assigned_name or 'Unassigned (Open Pool)' }}</strong>
+                {% if t.distance_m is not none %}
+                    · <strong style="color:var(--primary);">{{ t.distance_m }}m away (~{{ t.walk_min }} min walk)</strong>
+                {% endif %}
+            </div>
+
+            <p style="margin:0 0 0.75rem;font-size:0.9rem;">{{ t.description }}</p>
+
+            {% if t.image_path %}
+                <img class="report-thumb" src="{{ url_for('static', filename='uploads/reports/' + t.image_path) }}" alt="Issue photo">
+            {% endif %}
+
+            <div class="flex-wrap" style="margin-bottom:0.85rem;">
+                {% if t.latitude and t.longitude %}
+                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ t.latitude }},{{ t.longitude }}&travelmode=walking"
+                       target="_blank" rel="noopener" class="btn btn-sm btn-info">🧭 Navigate (Google Maps)</a>
+                {% endif %}
+                <a href="{{ url_for('main.report_detail', report_id=t.id) }}" class="btn btn-sm btn-outline">Full Details</a>
+            </div>
+
+            {% if t.status != 'Resolved' %}
+                <form action="{{ url_for('staff.update_task', report_id=t.id) }}" method="post" enctype="multipart/form-data"
+                      style="padding-top:0.75rem;border-top:1px solid var(--border);">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group" style="margin-bottom:0.6rem;">
+                        <label style="font-size:0.82rem;">Cleanup Proof Photo (optional for Resolved)</label>
+                        <input type="file" name="resolved_image" accept="image/*" capture="environment" class="form-control">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0.6rem;">
+                        <input type="text" name="note" class="form-control" placeholder="Add field note (e.g. Bin emptied &amp; sanitized)">
+                    </div>
+                    <div class="flex-wrap">
+                        <button type="submit" name="status" value="In Progress" class="btn btn-sm btn-warning">Start Cleanup (In Progress)</button>
+                        <button type="submit" name="status" value="Resolved" class="btn btn-sm btn-primary">✅ Mark Resolved (+25 pts)</button>
+                    </div>
+                </form>
+            {% endif %}
+        </article>
+    {% else %}
+        <div class="card muted">No tasks in this queue.</div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("btn-sort-nearby").addEventListener("click", function () {
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported in this browser.");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lat", pos.coords.latitude.toFixed(6));
+        url.searchParams.set("lng", pos.coords.longitude.toFixed(6));
+        window.location.href = url.toString();
+    }, function () {
+        alert("Unable to access GPS location. Please allow location permission.");
+    }, { enableHighAccuracy: true, timeout: 10000 });
+});
+</script>
+{% endblock %}

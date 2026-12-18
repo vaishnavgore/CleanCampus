@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Report Issue{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Report Waste</h1>
+        <p>Snap or upload a photo — your live GPS locks automatically for cleanup navigation.</p>
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="grid-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="card">
+        <div class="form-group">
+            <label>1. Photo (Auto-captures GPS)</label>
+            <div id="upload-zone" class="upload-zone">
+                <div class="flex-wrap" style="justify-content:center;margin-bottom:0.45rem;">
+                    <label class="btn btn-primary" style="margin:0;cursor:pointer;">
+                        📷 Take Photo
+                        <input id="camera-input" type="file" accept="image/*" capture="environment" style="display:none;">
+                    </label>
+                    <label class="btn btn-outline" style="margin:0;cursor:pointer;">
+                        📁 Upload
+                        <input id="image-input" name="image" type="file" accept="image/*" style="display:none;">
+                    </label>
+                </div>
+                <small class="muted">Checks photo EXIF GPS &amp; locks your live location.</small>
+                <img id="image-preview" class="preview-img" alt="Selected photo preview" style="display:none;">
+            </div>
+        </div>
+
+        <div class="grid-2" style="gap:0.75rem;">
+            <div class="form-group">
+                <label for="area">Campus Area</label>
+                <select id="area" name="area" class="form-control" required>
+                    {% for area in campus_areas %}
+                        <option value="{{ area }}" {% if area == preselected_area %}selected{% endif %}>{{ area }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" class="form-control" required>
+                    {% for cat in waste_categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Severity</label>
+            <div class="seg-group">
+                {% for sev in severity_levels %}
+                    <label class="seg-option" style="margin:0;">
+                        <input type="radio" name="severity" value="{{ sev }}" {% if sev == 'Medium' %}checked{% endif %}>
+                        <span>{{ sev }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" class="form-control" required
+                      placeholder="Short landmark or waste details..."></textarea>
+        </div>
+
+        <div class="grid-2" style="gap:0.75rem;">
+            <div class="form-group">
+                <label for="name">Your Name</label>
+                <input id="name" name="name" type="text" class="form-control" required
+                       value="{{ current_user.name if current_user else '' }}"
+                       {% if current_user %}readonly{% endif %} placeholder="Vaishnav Gore">
+            </div>
+            <div class="form-group">
+                <label for="department">Department</label>
+                <input id="department" name="department" type="text" class="form-control" required
+                       value="{{ current_user.department if current_user else '' }}" placeholder="AI-ML">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;min-height:46px;">Submit Report</button>
+    </div>
+
+    <div class="card">
+        <div class="flex-between" style="margin-bottom:0.65rem;">
+            <strong style="font-size:0.95rem;">2. Cleanup Pin Location</strong>
+            <button type="button" id="btn-detect-gps" class="btn btn-sm btn-outline">📍 Refresh GPS</button>
+        </div>
+
+        <div class="gps-banner">
+            <span id="gps-status-text">Waiting for GPS lock...</span>
+        </div>
+
+        <div id="report-picker-map" class="map-box"
+             data-default-lat="{{ campus_lat }}"
+             data-default-lng="{{ campus_lng }}"
+             data-authed="{{ 1 if current_user else 0 }}"></div>
+
+        <p class="muted" style="font-size:0.8rem;margin:0.65rem 0 0;">
+            Tap the map or drag the pin to adjust the exact spot.
+        </p>
+
+        <input type="hidden" id="latitude" name="latitude">
+        <input type="hidden" id="longitude" name="longitude">
+        <input type="hidden" id="location_accuracy" name="location_accuracy">
+        <input type="hidden" id="location_source" name="location_source" value="manual">
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/report_map.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#059669">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}CleanCampus{% endblock %} · {{ campus_name }}</title>
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/icon-192.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+<header class="navbar">
+    <div class="nav-inner">
+        <a class="brand" href="{{ url_for('main.index') }}">
+            <span class="brand-badge">🌿</span>
+            <span>
+                CleanCampus
+                <small>{{ campus_name }}</small>
+            </span>
+        </a>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('main.index') }}" class="{% if request.endpoint == 'main.index' %}active{% endif %}">Home</a>
+            <a href="{{ url_for('main.report') }}" class="{% if request.endpoint == 'main.report' %}active{% endif %}">Report</a>
+            <a href="{{ url_for('main.live_map') }}" class="{% if request.endpoint == 'main.live_map' %}active{% endif %}">Map</a>
+            <a href="{{ url_for('main.status') }}" class="{% if request.endpoint in ('main.status', 'main.report_detail') %}active{% endif %}">Feed</a>
+            <a href="{{ url_for('main.leaderboard') }}" class="{% if request.endpoint == 'main.leaderboard' %}active{% endif %}">Ranks</a>
+            {% if current_user and current_user.role in ('staff', 'admin') %}
+                <a href="{{ url_for('staff.dashboard') }}" class="{% if request.endpoint == 'staff.dashboard' %}active{% endif %}">Staff</a>
+            {% endif %}
+            {% if current_user and current_user.role == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Admin</a>
+            {% endif %}
+        </nav>
+
+        <div class="nav-actions">
+            <button type="button" class="btn btn-sm btn-outline" data-install-pwa style="display:none;">📲 Install</button>
+            <button type="button" class="btn btn-ghost" data-toggle-theme title="Toggle theme" aria-label="Toggle theme">🌓</button>
+            {% if current_user %}
+                <a href="{{ url_for('auth.change_password') }}" class="badge badge-resolved nav-user-pill" title="Change Password">{{ current_user.name }} · {{ current_user.eco_points }} pts</a>
+                <form action="{{ url_for('auth.logout') }}" method="post" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline">Sign Out</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-primary">Sign In</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main class="page-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-stack">
+                {% for category, msg in messages %}
+                    <div class="flash flash-{{ category }}">
+                        <span>{{ msg }}</span>
+                        <button type="button" class="btn btn-ghost" data-close-flash aria-label="Dismiss">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<nav class="mobile-tabbar" aria-label="Mobile navigation">
+    <a href="{{ url_for('main.index') }}" class="tab-item {% if request.endpoint == 'main.index' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Home</span>
+    </a>
+    <a href="{{ url_for('main.live_map') }}" class="tab-item {% if request.endpoint == 'main.live_map' %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>
+        <span>Map</span>
+    </a>
+    <a href="{{ url_for('main.report') }}" class="tab-item {% if request.endpoint == 'main.report' %}active{% endif %}">
+        <span class="tab-fab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" style="width:22px;height:22px;"><path d="M12 5v14M5 12h14"/></svg>
+        </span>
+        <span>Report</span>
+    </a>
+    <a href="{{ url_for('main.status') }}" class="tab-item {% if request.endpoint in ('main.status', 'main.report_detail') %}active{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        <span>Feed</span>
+    </a>
+    {% if current_user and current_user.role == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}" class="tab-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/></svg>
+            <span>Admin</span>
+        </a>
+    {% elif current_user and current_user.role == 'staff' %}
+        <a href="{{ url_for('staff.dashboard') }}" class="tab-item {% if request.endpoint == 'staff.dashboard' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Queue</span>
+        </a>
+    {% else %}
+        <a href="{{ url_for('main.leaderboard') }}" class="tab-item {% if request.endpoint == 'main.leaderboard' %}active{% endif %}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>
+            <span>Ranks</span>
+        </a>
+    {% endif %}
+</nav>
+
+<footer class="site-footer">
+    &copy; 2026 CleanCampus · {{ campus_name }}
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

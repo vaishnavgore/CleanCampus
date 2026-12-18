@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero-minimal">
+    <div>
+        <span class="hero-pill">🌿 Smart Campus Cleanup</span>
+        <h1>Snap waste. Lock GPS. Navigate &amp; clean.</h1>
+        <p>
+            Capture a photo to auto-attach live GPS (or EXIF location) so cleaning crews can find and resolve issues fast.
+        </p>
+        <div class="flex-wrap">
+            <a href="{{ url_for('main.report') }}" class="btn btn-primary">📸 Report Issue</a>
+            <a href="{{ url_for('main.live_map') }}" class="btn btn-outline">🗺️ Cleanup Map</a>
+        </div>
+    </div>
+    <div class="hero-flow">
+        <div class="flow-row">
+            <span class="flow-icon">📷</span>
+            <div><strong>1. Snap or Upload</strong><br><span class="muted">Auto-locks live GPS &amp; photo EXIF</span></div>
+        </div>
+        <div class="flow-row">
+            <span class="flow-icon">🧭</span>
+            <div><strong>2. Navigate to Spot</strong><br><span class="muted">Nearest-first queue &amp; walking routes</span></div>
+        </div>
+        <div class="flow-row">
+            <span class="flow-icon">✅</span>
+            <div><strong>3. Verify &amp; Earn Points</strong><br><span class="muted">Before/after proof &amp; Eco-Points</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="grid-4">
+    <div class="card kpi-card">
+        <span class="kpi-label">Total</span>
+        <span class="kpi-value">{{ stats.total or 0 }}</span>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Open</span>
+        <span class="kpi-value" style="color:var(--warning);">{{ stats.open_count or 0 }}</span>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Urgent</span>
+        <span class="kpi-value" style="color:var(--danger);">{{ stats.urgent_count or 0 }}</span>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Resolved</span>
+        <span class="kpi-value" style="color:var(--primary);">{{ stats.resolved_count or 0 }}</span>
+    </div>
+</section>
+
+<section class="page-header" style="margin-bottom:0.85rem;">
+    <div>
+        <h2 style="margin:0;font-size:1.15rem;">Recent Reports</h2>
+    </div>
+    <a href="{{ url_for('main.status') }}" class="btn btn-sm btn-ghost">See all &rarr;</a>
+</section>
+
+<section class="grid-3">
+    {% for r in recent_reports %}
+        <article class="card card-hover card-report">
+            <div class="card-report-body">
+                {% if r.image_path %}
+                    <img class="report-thumb" src="{{ url_for('static', filename='uploads/reports/' + r.image_path) }}" alt="Report photo">
+                {% else %}
+                    <div class="report-thumb-placeholder">📍 {{ r.area }} · {{ r.category }}</div>
+                {% endif %}
+                <div class="flex-between" style="margin-bottom:0.35rem;">
+                    <strong style="font-size:0.95rem;">{{ r.area }}</strong>
+                    <span class="badge badge-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span>
+                </div>
+                <div class="flex-wrap" style="margin-bottom:0.45rem;">
+                    <span class="badge sev-{{ r.severity|lower }}">{{ r.severity }}</span>
+                    <span class="muted" style="font-size:0.76rem;">{{ r.ticket_code }}</span>
+                </div>
+                <p style="margin:0;font-size:0.87rem;color:var(--text-muted);">{{ r.description[:105] }}{% if r.description|length > 105 %}...{% endif %}</p>
+            </div>
+            <div class="card-report-footer">
+                <span class="muted" style="font-size:0.75rem;">{{ r.created_at|dt }}</span>
+                <div class="flex-wrap">
+                    <a href="{{ url_for('main.report_detail', report_id=r.id) }}" class="btn btn-sm btn-outline">View</a>
+                    {% if r.latitude and r.longitude %}
+                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ r.latitude }},{{ r.longitude }}&travelmode=walking" target="_blank" rel="noopener" class="btn btn-sm btn-info">Go</a>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}
