@@ -1,5 +1,5 @@
 from datetime import datetime
-from flask import Blueprint, current_app, flash, redirect, render_template, request, send_from_directory, url_for
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, send_from_directory, url_for
 
 from ..db import get_db
 from ..utils import (
@@ -7,6 +7,7 @@ from ..utils import (
     generate_ticket_code,
     get_current_user,
     log_activity,
+    login_required,
     rate_limit,
     save_uploaded_image,
 )
@@ -30,6 +31,19 @@ def service_worker():
     return send_from_directory(current_app.static_folder, "sw.js", mimetype="application/javascript")
 
 
+@main_bp.route("/healthz")
+def healthz():
+    """Lightweight health check endpoint for cloud hosting providers."""
+    db = get_db()
+    db.execute("SELECT 1").fetchone()
+    return jsonify({
+        "status": "ok",
+        "app": "CleanCampus",
+        "version": current_app.config["APP_VERSION"],
+        "developer": current_app.config["APP_DEVELOPER"],
+    })
+
+
 @main_bp.route("/")
 def index():
     db = get_db()
@@ -44,17 +58,62 @@ def index():
         """
     ).fetchone()
 
+    total = stats["total"] or 0
+    resolved_count = stats["resolved_count"] or 0
+    clean_pct = round((resolved_count / total) * 100) if total else 100
+
     recent_reports = db.execute(
         """
         SELECT r.id, r.ticket_code, r.area, r.category, r.severity, r.status,
-               r.description, r.image_path, r.latitude, r.longitude, r.created_at
+               r.description, r.image_path, r.latitude, r.longitude, r.upvotes, r.created_at
         FROM reports r
         ORDER BY r.created_at DESC
         LIMIT 6
         """
     ).fetchall()
 
-    return render_template("index.html", stats=stats, recent_reports=recent_reports)
+    zone_stats = db.execute(
+        """
+        SELECT area,
+               COUNT(*) AS total,
+               SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS resolved,
+               SUM(CASE WHEN status IN ('Pending', 'Assigned', 'In Progress') THEN 1 ELSE 0 END) AS open_cnt
+        FROM reports
+        GROUP BY area
+        ORDER BY open_cnt DESC, total DESC
+        LIMIT 6
+        """
+    ).fetchall()
+
+    map_pins = [
+        {
+            "id": r["id"],
+            "ticket_code": r["ticket_code"],
+            "area": r["area"],
+            "status": r["status"],
+            "severity": r["severity"],
+            "latitude": r["latitude"],
+            "longitude": r["longitude"],
+        }
+        for r in db.execute(
+            """
+            SELECT id, ticket_code, area, status, severity, latitude, longitude
+            FROM reports
+            WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+            ORDER BY created_at DESC
+            LIMIT 25
+            """
+        ).fetchall()
+    ]
+
+    return render_template(
+        "index.html",
+        stats=stats,
+        clean_pct=clean_pct,
+        recent_reports=recent_reports,
+        zone_stats=zone_stats,
+        map_pins=map_pins,
+    )
 
 
 @main_bp.route("/report", methods=["GET", "POST"])
@@ -318,3 +377,67 @@ def leaderboard():
         top_staff=top_staff,
         area_summary=area_summary,
     )
+
+
+def _eco_tier(points: int):
+    tiers = [
+        ("Seedling", 0, 50),
+        ("Green Scout", 50, 120),
+        ("Eco-Guardian", 120, 250),
+        ("Campus Champion", 250, 500),
+    ]
+    for idx, (label, low, high) in enumerate(tiers):
+        if points < high or idx == len(tiers) - 1:
+            span = max(1, high - low)
+            pct = min(100, max(6, round(((points - low) / span) * 100)))
+            next_label = tiers[idx + 1][0] if idx + 1 < len(tiers) else "Max Tier"
+            pts_to_next = max(0, high - points) if idx + 1 < len(tiers) else 0
+            return {
+                "label": label,
+                "level": idx + 1,
+                "pct": pct,
+                "next_label": next_label,
+                "pts_to_next": pts_to_next,
+            }
+    return {"label": "Seedling", "level": 1, "pct": 10, "next_label": "Green Scout", "pts_to_next": 50}
+
+
+@main_bp.route("/profile")
+@login_required
+def profile():
+    user = get_current_user()
+    db = get_db()
+    submitted = db.execute(
+        """
+        SELECT id, ticket_code, area, category, severity, status, upvotes, created_at
+        FROM reports
+        WHERE reporter_id = ?
+        ORDER BY created_at DESC
+        """,
+        (user["id"],),
+    ).fetchall()
+    assigned = db.execute(
+        """
+        SELECT id, ticket_code, area, category, severity, status, created_at, resolved_at
+        FROM reports
+        WHERE assigned_to = ?
+        ORDER BY created_at DESC
+        """,
+        (user["id"],),
+    ).fetchall()
+    tier = _eco_tier(user["eco_points"] or 0)
+    return render_template("profile.html", user=user, tier=tier, submitted=submitted, assigned=assigned)
+
+
+@main_bp.route("/about")
+def about():
+    db = get_db()
+    summary = db.execute(
+        """
+        SELECT COUNT(*) AS total_reports,
+               SUM(CASE WHEN status = 'Resolved' THEN 1 ELSE 0 END) AS resolved_reports,
+               (SELECT COUNT(*) FROM users) AS total_users
+        FROM reports
+        """
+    ).fetchone()
+    return render_template("about.html", summary=summary)

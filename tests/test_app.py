@@ -274,6 +274,28 @@ class CleanCampusSecurityAndFeatureTestCase(unittest.TestCase):
             statuses.append(r.status_code)
         self.assertEqual(statuses[-1], 429)
 
+    def test_healthz_about_and_profile_showcase_routes(self):
+        health = self.client.get("/healthz")
+        self.assertEqual(health.status_code, 200)
+        payload = health.get_json()
+        self.assertEqual(payload["status"], "ok")
+        self.assertEqual(payload["developer"], "Vaishnav Gore")
+
+        about = self.client.get("/about")
+        self.assertEqual(about.status_code, 200)
+        self.assertIn(b"Developed by Vaishnav Gore", about.data)
+
+        # Unauthenticated /profile redirects to login
+        anon_profile = self.client.get("/profile")
+        self.assertEqual(anon_profile.status_code, 302)
+
+        # Authenticated student sees their Eco-Profile and tier
+        self._login("student@cleancampus.edu", "student123")
+        profile = self.client.get("/profile")
+        self.assertEqual(profile.status_code, 200)
+        self.assertIn(b"Vaishnav Gore", profile.data)
+        self.assertIn(b"Eco-Rank", profile.data)
+
 
 if __name__ == "__main__":
     unittest.main()

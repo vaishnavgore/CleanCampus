@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}My Eco-Profile{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="eyebrow">Member Impact</span>
+        <h1>{{ user.name }}</h1>
+        <p>{{ user.role|title }} · {{ user.department or 'General' }} · {{ user.email }}</p>
+    </div>
+    <div class="flex-wrap">
+        <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline">Change Password</a>
+        <a href="{{ url_for('main.report') }}" class="btn btn-primary">+ Report Issue</a>
+    </div>
+</div>
+
+<div class="tier-banner">
+    <div class="flex-between">
+        <div>
+            <div style="font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.85;">
+                Level {{ tier.level }} Eco-Rank
+            </div>
+            <h2 style="color:#ffffff;margin:0.2rem 0 0;font-size:1.55rem;">{{ tier.label }}</h2>
+        </div>
+        <div style="text-align:right;">
+            <div class="num" style="font-size:2rem;font-weight:800;line-height:1;">{{ user.eco_points }}</div>
+            <small style="opacity:0.85;">Total Eco-Points</small>
+        </div>
+    </div>
+    <div class="tier-track">
+        <div class="tier-fill" style="width:{{ tier.pct }}%;"></div>
+    </div>
+    <div class="flex-between" style="margin-top:0.5rem;font-size:0.8rem;opacity:0.9;">
+        <span>Current Tier: {{ tier.label }}</span>
+        <span>
+            {% if tier.pts_to_next > 0 %}
+                {{ tier.pts_to_next }} pts to {{ tier.next_label }}
+            {% else %}
+                Top Campus Eco-Tier Reached
+            {% endif %}
+        </span>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <div class="card-header-bar">
+            <h3>My Submitted Reports</h3>
+            <span class="badge badge-resolved num">{{ submitted|length }}</span>
+        </div>
+        {% if submitted %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Ticket</th><th>Area</th><th>Status</th><th>Upvotes</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in submitted %}
+                            <tr>
+                                <td><a href="{{ url_for('main.report_detail', report_id=r.id) }}" class="mono"><strong>{{ r.ticket_code }}</strong></a></td>
+                                <td>{{ r.area }} · <small class="muted">{{ r.category }}</small></td>
+                                <td><span class="badge badge-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span></td>
+                                <td class="num">{{ r.upvotes }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="muted">You haven't submitted any reports yet. Snap a waste spot to earn +15 Eco-Points!</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header-bar">
+            <h3>{% if user.role in ('staff', 'admin') %}Assigned Cleanup Tasks{% else %}Eco-Points Guide{% endif %}</h3>
+        </div>
+        {% if user.role in ('staff', 'admin') %}
+            {% if assigned %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Ticket</th><th>Area</th><th>Priority</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for t in assigned %}
+                                <tr>
+                                    <td><a href="{{ url_for('main.report_detail', report_id=t.id) }}" class="mono"><strong>{{ t.ticket_code }}</strong></a></td>
+                                    <td>{{ t.area }}</td>
+                                    <td><span class="badge sev-{{ t.severity|lower }}">{{ t.severity }}</span></td>
+                                    <td><span class="badge badge-{{ t.status|lower|replace(' ', '-') }}">{{ t.status }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted">No cleanup tasks currently assigned to you.</p>
+            {% endif %}
+        {% else %}
+            <div class="feature-grid-item" style="margin-bottom:0.9rem;">
+                <span class="feature-icon-box">+15</span>
+                <div>
+                    <strong>Submit Verified Report</strong>
+                    <div class="muted" style="font-size:0.85rem;">Earn +15 Eco-Points each time you report a campus waste issue while signed in.</div>
+                </div>
+            </div>
+            <div class="feature-grid-item">
+                <span class="feature-icon-box">+25</span>
+                <div>
+                    <strong>Cleanup Crew Bonus</strong>
+                    <div class="muted" style="font-size:0.85rem;">Housekeeping crew members earn +25 Eco-Points per resolved cleanup with photo proof.</div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,6 +1,10 @@
+import os
 from cleancampus import create_app
 
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    host = os.environ.get("CLEANCAMPUS_HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", os.environ.get("CLEANCAMPUS_PORT", "5000")))
+    debug = os.environ.get("CLEANCAMPUS_DEBUG", "0") == "1"
+    app.run(host=host, port=port, debug=debug)

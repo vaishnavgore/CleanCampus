@@ -4,14 +4,20 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Campus Eco-Champions Leaderboard</h1>
-        <p>Students earn +15 Eco-Points per verified report; housekeeping staff earn +25 Eco-Points per resolved cleanup.</p>
+        <span class="eyebrow">Campus Impact</span>
+        <h1>Eco-Champions Leaderboard</h1>
+        <p>Students earn +15 Eco-Points per verified report; cleaning crews earn +25 Eco-Points per resolved cleanup.</p>
     </div>
 </div>
 
 <div class="grid-2" style="margin-bottom:1.25rem;">
     <div class="card">
-        <h3 style="margin-top:0;">🏅 Top Student Reporters</h3>
+        <div class="card-header-bar">
+            <h3>
+                <svg class="ico" style="color:var(--warning);" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                Top Student Reporters
+            </h3>
+        </div>
         <div class="table-wrap">
             <table>
                 <thead>
@@ -20,11 +26,11 @@
                 <tbody>
                     {% for s in top_students %}
                         <tr>
-                            <td><strong>#{{ loop.index }}</strong></td>
-                            <td>{{ s.name }}</td>
+                            <td><span class="rank-pill {% if loop.index <= 3 %}rank-{{ loop.index }}{% endif %}">#{{ loop.index }}</span></td>
+                            <td><strong>{{ s.name }}</strong></td>
                             <td class="muted">{{ s.department }}</td>
-                            <td>{{ s.total_reports }}</td>
-                            <td><span class="badge badge-resolved">{{ s.eco_points }} pts</span></td>
+                            <td class="num">{{ s.total_reports }}</td>
+                            <td><span class="badge badge-resolved num">{{ s.eco_points }} pts</span></td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -33,7 +39,12 @@
     </div>
 
     <div class="card">
-        <h3 style="margin-top:0;">🧹 Cleaning Crew Impact</h3>
+        <div class="card-header-bar">
+            <h3>
+                <svg class="ico" style="color:var(--primary);" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                Cleaning Crew Impact
+            </h3>
+        </div>
         <div class="table-wrap">
             <table>
                 <thead>
@@ -42,11 +53,11 @@
                 <tbody>
                     {% for st in top_staff %}
                         <tr>
-                            <td><strong>#{{ loop.index }}</strong></td>
-                            <td>{{ st.name }}</td>
+                            <td><span class="rank-pill {% if loop.index <= 3 %}rank-{{ loop.index }}{% endif %}">#{{ loop.index }}</span></td>
+                            <td><strong>{{ st.name }}</strong></td>
                             <td class="muted">{{ st.department }}</td>
-                            <td>{{ st.resolved_count or 0 }}</td>
-                            <td><span class="badge badge-assigned">{{ st.eco_points }} pts</span></td>
+                            <td class="num">{{ st.resolved_count or 0 }}</td>
+                            <td><span class="badge badge-assigned num">{{ st.eco_points }} pts</span></td>
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -56,7 +67,12 @@
 </div>
 
 <div class="card">
-    <h3 style="margin-top:0;">📍 Zone Cleanliness Breakdown</h3>
+    <div class="card-header-bar">
+        <h3>
+            <svg class="ico" style="color:var(--accent);" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Zone Cleanliness Breakdown
+        </h3>
+    </div>
     <div class="table-wrap">
         <table>
             <thead>
@@ -67,9 +83,16 @@
                     {% set pct = ((a.resolved / a.total) * 100)|round|int if a.total else 0 %}
                     <tr>
                         <td><strong>{{ a.area }}</strong></td>
-                        <td>{{ a.total }}</td>
-                        <td>{{ a.resolved }}</td>
-                        <td>{{ pct }}%</td>
+                        <td class="num">{{ a.total }}</td>
+                        <td class="num">{{ a.resolved }}</td>
+                        <td>
+                            <div class="progress-row">
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="--pct:{{ pct }}%;width:{{ pct }}%;"></div>
+                                </div>
+                                <strong class="num" style="min-width:38px;text-align:right;">{{ pct }}%</strong>
+                            </div>
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>

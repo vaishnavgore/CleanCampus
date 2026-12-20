@@ -2,82 +2,138 @@
 {% block title %}{{ report.ticket_code }}{% endblock %}
 
 {% block content %}
-<div class="flex-between" style="margin-bottom:1rem;">
+<div class="page-header" style="margin-bottom:1.1rem;">
     <div>
-        <a href="{{ url_for('main.status') }}" class="muted">&larr; Back to All Reports</a>
-        <h1 style="margin:0.25rem 0 0;">{{ report.ticket_code }} · {{ report.area }}</h1>
+        <a href="{{ url_for('main.status') }}" class="muted" style="font-size:0.84rem;font-weight:600;">&larr; Back to Reports Feed</a>
+        <h1 style="margin:0.28rem 0 0;">
+            <span class="mono" style="font-size:0.82em;color:var(--primary);">{{ report.ticket_code }}</span> · {{ report.area }}
+        </h1>
     </div>
     <div class="flex-wrap">
-        <span class="badge badge-{{ report.status|lower|replace(' ', '-') }}">{{ report.status }}</span>
+        <span class="badge badge-{{ report.status|lower|replace(' ', '-') }}"><span class="badge-dot"></span>{{ report.status }}</span>
         <span class="badge sev-{{ report.severity|lower }}">{{ report.severity }}</span>
         <button type="button" class="btn btn-sm btn-outline" data-upvote-id="{{ report.id }}">
-            👍 Confirm Issue (<span data-upvote-count>{{ report.upvotes }}</span>)
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+            Confirm (<span class="num" data-upvote-count>{{ report.upvotes }}</span>)
         </button>
     </div>
 </div>
 
 <div class="grid-2">
     <div class="card">
-        <h3 style="margin-top:0;">Issue Overview</h3>
-        <p><strong>Category:</strong> {{ report.category }}</p>
-        <p><strong>Reporter:</strong> {{ report.reporter_name }} ({{ report.department }})</p>
-        <p><strong>Assigned Crew:</strong> {{ report.assigned_name or 'Awaiting Assignment' }}</p>
-        <p><strong>Submitted:</strong> {{ report.created_at|dt }}</p>
-        {% if report.resolved_at %}
-            <p><strong>Resolved:</strong> {{ report.resolved_at|dt }}</p>
-        {% endif %}
-        <p><strong>Description:</strong><br>{{ report.description }}</p>
+        <div class="card-header-bar">
+            <h3>Issue Overview</h3>
+        </div>
 
-        {% if report.image_path or report.resolved_image_path %}
-            <div class="grid-2" style="gap:0.75rem;margin-top:1rem;">
-                {% if report.image_path %}
-                    <div>
-                        <strong style="font-size:0.84rem;">Before (Reported Photo)</strong>
-                        <img class="preview-img" src="{{ url_for('static', filename='uploads/reports/' + report.image_path) }}" alt="Before photo">
+        <div class="meta-grid">
+            <div class="meta-item">
+                <span class="meta-item-label">Category</span>
+                <span class="meta-item-val">{{ report.category }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-item-label">Assigned Crew</span>
+                <span class="meta-item-val">{{ report.assigned_name or 'Awaiting Assignment' }}</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-item-label">Reporter</span>
+                <span class="meta-item-val">{{ report.reporter_name }} ({{ report.department }})</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-item-label">Submitted</span>
+                <span class="meta-item-val">{{ report.created_at|dt }}</span>
+            </div>
+            {% if report.resolved_at %}
+                <div class="meta-item" style="grid-column:span 2;">
+                    <span class="meta-item-label">Resolved At</span>
+                    <span class="meta-item-val" style="color:var(--primary);">{{ report.resolved_at|dt }}</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+            <span class="meta-item-label" style="margin-bottom:0.25rem;">Description</span>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.93rem;">{{ report.description }}</p>
+        </div>
+
+        {% if report.image_path and report.resolved_image_path %}
+            <div style="margin-top:1.1rem;">
+                <div class="flex-between" style="margin-bottom:0.45rem;">
+                    <span class="meta-item-label" style="margin:0;">Before / After Cleanup Proof</span>
+                    <span class="muted" style="font-size:0.74rem;">Drag slider</span>
+                </div>
+                <div class="ba-compare" data-ba-compare>
+                    <img src="{{ url_for('static', filename='uploads/reports/' + report.image_path) }}" alt="Before cleanup">
+                    <div class="ba-after-wrap" data-ba-after>
+                        <img src="{{ url_for('static', filename='uploads/resolved/' + report.resolved_image_path) }}" alt="After cleanup">
                     </div>
-                {% endif %}
-                {% if report.resolved_image_path %}
-                    <div>
-                        <strong style="font-size:0.84rem;">After (Cleanup Proof)</strong>
-                        <img class="preview-img" src="{{ url_for('static', filename='uploads/resolved/' + report.resolved_image_path) }}" alt="After photo">
-                    </div>
-                {% endif %}
+                    <span class="ba-tag ba-tag-left">Before</span>
+                    <span class="ba-tag ba-tag-right">After Proof</span>
+                    <div class="ba-divider" data-ba-divider></div>
+                    <div class="ba-handle" data-ba-handle>&harr;</div>
+                    <input type="range" class="ba-range" data-ba-range min="5" max="95" value="50" aria-label="Before and after cleanup comparison slider">
+                </div>
+            </div>
+        {% elif report.image_path %}
+            <div style="margin-top:0.85rem;">
+                <span class="meta-item-label">Reported Photo</span>
+                <img class="preview-img" style="margin-top:0.3rem;" src="{{ url_for('static', filename='uploads/reports/' + report.image_path) }}" alt="Before photo">
+            </div>
+        {% elif report.resolved_image_path %}
+            <div style="margin-top:0.85rem;">
+                <span class="meta-item-label" style="color:var(--primary);">Cleanup Proof</span>
+                <img class="preview-img" style="margin-top:0.3rem;" src="{{ url_for('static', filename='uploads/resolved/' + report.resolved_image_path) }}" alt="After photo">
             </div>
         {% endif %}
     </div>
 
     <div class="card">
-        <div class="flex-between" style="margin-bottom:0.75rem;">
-            <h3 style="margin:0;">Exact Location &amp; Navigation</h3>
+        <div class="card-header-bar">
+            <h3>Exact Location &amp; Navigation</h3>
             {% if report.latitude and report.longitude %}
-                <div class="flex-wrap">
-                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ report.latitude }},{{ report.longitude }}&travelmode=walking"
-                       target="_blank" rel="noopener" class="btn btn-sm btn-primary">🧭 Google Maps Directions</a>
-                    <a href="{{ url_for('main.live_map') }}" class="btn btn-sm btn-outline">Open Full Map</a>
-                </div>
+                <a href="{{ url_for('main.live_map') }}" class="btn btn-sm btn-outline">Full Map</a>
             {% endif %}
         </div>
 
         {% if report.latitude and report.longitude %}
-            <div id="detail-map" class="map-box" style="height:260px;"></div>
-            <p class="muted" style="font-size:0.82rem;margin-top:0.5rem;">
+            <div id="detail-map" class="map-box" style="height:250px;"></div>
+            <p class="muted mono" style="font-size:0.78rem;margin-top:0.55rem;">
                 Coordinates: {{ "%.6f"|format(report.latitude) }}, {{ "%.6f"|format(report.longitude) }} (Source: {{ report.location_source|upper }})
             </p>
         {% else %}
             <p class="muted">No GPS coordinates were attached to this report.</p>
         {% endif %}
 
-        <h3 style="margin-top:1.25rem;">Activity Timeline</h3>
+        <h3 style="margin-top:1.25rem;margin-bottom:0.85rem;font-size:1rem;">Activity Timeline</h3>
         <div class="timeline">
             {% for log in logs %}
                 <div class="timeline-item">
                     <strong>{{ log.action }}</strong> <span class="muted" style="font-size:0.82rem;">by {{ log.actor_name }} · {{ log.created_at|dt }}</span>
                     {% if log.note %}
-                        <div class="muted" style="font-size:0.85rem;">{{ log.note }}</div>
+                        <div class="muted" style="font-size:0.85rem;margin-top:0.15rem;">{{ log.note }}</div>
                     {% endif %}
                 </div>
             {% endfor %}
         </div>
+
+        {% if report.latitude and report.longitude %}
+            <div class="olive-drawer-card">
+                <div class="olive-drawer-notch" aria-hidden="true"></div>
+                <div class="olive-drawer-row">
+                    <span>Ticket Status</span>
+                    <strong>{{ report.status }} · {{ report.severity }}</strong>
+                </div>
+                <div class="olive-drawer-row">
+                    <span>Assigned Crew</span>
+                    <strong>{{ report.assigned_name or 'Open Pool' }}</strong>
+                </div>
+                <hr class="olive-drawer-divider">
+                <a href="https://www.google.com/maps/dir/?api=1&destination={{ report.latitude }},{{ report.longitude }}&travelmode=walking"
+                   target="_blank" rel="noopener" class="olive-cta-pill">
+                    <span>Start Walking Route</span>
+                    <span class="olive-cta-arrow">&gt; &gt;</span>
+                </a>
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

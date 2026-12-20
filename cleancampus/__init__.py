@@ -66,6 +66,8 @@ def create_app(test_config=None) -> Flask:
     def inject_globals():
         return {
             "current_user": get_current_user(),
+            "app_developer": app.config["APP_DEVELOPER"],
+            "app_version": app.config["APP_VERSION"],
             "campus_name": app.config["CAMPUS_NAME"],
             "campus_lat": app.config["CAMPUS_LAT"],
             "campus_lng": app.config["CAMPUS_LNG"],

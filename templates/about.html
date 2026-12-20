@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Project Architecture{% endblock %}
+
+{% block content %}
+<section class="tier-banner">
+    <span class="badge" style="background:rgba(255,255,255,0.2);color:#ffffff;margin-bottom:0.75rem;">
+        Major Project Showcase · v{{ app_version }}
+    </span>
+    <h1 style="color:#ffffff;margin:0 0 0.45rem;font-size:clamp(1.5rem, 3vw, 2.2rem);">
+        CleanCampus — Smart Campus Waste &amp; GPS Navigation Platform
+    </h1>
+    <p style="margin:0 0 1rem;color:rgba(255,255,255,0.9);max-width:65ch;">
+        Full-stack civic sustainability system built for <strong>{{ campus_name }}</strong>, combining live GPS &amp; EXIF geotagging, walking route guidance, and real-time analytics.
+    </p>
+    <div class="flex-wrap">
+        <span class="badge" style="background:#ffffff;color:#1f201b;padding:0.35rem 0.85rem;font-size:0.82rem;">
+            Developed by {{ app_developer }}
+        </span>
+        <a href="{{ url_for('main.report') }}" class="btn btn-sm" style="background:rgba(255,255,255,0.18);color:#ffffff;">Try Live Reporting &rarr;</a>
+    </div>
+</section>
+
+<section class="grid-3" style="margin-bottom:1.35rem;">
+    <div class="card kpi-card">
+        <span class="kpi-label">Logged Reports</span>
+        <span class="kpi-value num" data-countup="{{ summary.total_reports or 0 }}">{{ summary.total_reports or 0 }}</span>
+        <span class="kpi-sub">Tracked end-to-end with audit timeline</span>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Verified Cleanups</span>
+        <span class="kpi-value num" style="color:var(--primary);" data-countup="{{ summary.resolved_reports or 0 }}">{{ summary.resolved_reports or 0 }}</span>
+        <span class="kpi-sub">Resolved with before/after photo proof</span>
+    </div>
+    <div class="card kpi-card">
+        <span class="kpi-label">Registered Accounts</span>
+        <span class="kpi-value num" data-countup="{{ summary.total_users or 0 }}">{{ summary.total_users or 0 }}</span>
+        <span class="kpi-sub">Students, Housekeeping Crew &amp; Admins</span>
+    </div>
+</section>
+
+<section class="grid-2" style="margin-bottom:1.35rem;">
+    <div class="card">
+        <div class="card-header-bar">
+            <h3>Core Engineering Highlights</h3>
+        </div>
+        <div style="display:grid;gap:1rem;">
+            <div class="feature-grid-item">
+                <div class="feature-icon-box">
+                    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+                </div>
+                <div>
+                    <strong>Dual-Source Geolocation (Live GPS + Pillow EXIF)</strong>
+                    <div class="muted" style="font-size:0.86rem;">Automatically locks browser GPS coordinates and falls back to parsing embedded EXIF GPS tags from uploaded images, while stripping personal metadata on disk.</div>
+                </div>
+            </div>
+            <div class="feature-grid-item">
+                <div class="feature-icon-box">
+                    <svg class="ico" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                </div>
+                <div>
+                    <strong>Nearest-First Walking Navigation (Haversine + OSRM)</strong>
+                    <div class="muted" style="font-size:0.86rem;">Ranks cleanup hotspots by real-time Haversine distance and draws turn-by-turn walking paths via Leaflet &amp; OSRM with one-tap Google Maps handoff.</div>
+                </div>
+            </div>
+            <div class="feature-grid-item">
+                <div class="feature-icon-box">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div>
+                    <strong>Production Security &amp; RBAC Hardening</strong>
+                    <div class="muted" style="font-size:0.86rem;">Per-session HMAC-checked CSRF tokens, strict Content-Security-Policy headers, Pillow image re-encoding against polyglot payloads, and sliding-window rate limits.</div>
+                </div>
+            </div>
+            <div class="feature-grid-item">
+                <div class="feature-icon-box">
+                    <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                </div>
+                <div>
+                    <strong>Installable PWA &amp; Android APK Ready</strong>
+                    <div class="muted" style="font-size:0.86rem;">Responsive mobile-app layout with service worker shell caching, web app manifest, curved bottom action sheets, and native-feel bottom tab navigation.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header-bar">
+            <h3>Technology Stack &amp; Credits</h3>
+        </div>
+        <div class="meta-grid" style="margin-bottom:1rem;">
+            <div class="meta-item">
+                <span class="meta-item-label">Backend Framework</span>
+                <span class="meta-item-val">Python · Flask 3 · Gunicorn</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-item-label">Database Engine</span>
+                <span class="meta-item-val">SQLite (WAL Mode + FK)</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-item-label">Mapping &amp; Routing</span>
+                <span class="meta-item-val">Leaflet.js · OSM · OSRM</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-item-label">Analytics &amp; Media</span>
+                <span class="meta-item-val">Chart.js · Pillow EXIF</span>
+            </div>
+            <div class="meta-item" style="grid-column:span 2;">
+                <span class="meta-item-label">Project Developer</span>
+                <span class="meta-item-val" style="color:var(--primary);">{{ app_developer }} · {{ campus_name }}</span>
+            </div>
+        </div>
+        <div class="flex-wrap">
+            <a href="{{ url_for('main.live_map') }}" class="btn btn-primary">Explore Live Map</a>
+            <a href="{{ url_for('main.leaderboard') }}" class="btn btn-outline">View Eco-Leaderboard</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

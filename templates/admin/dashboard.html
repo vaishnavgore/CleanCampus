@@ -4,51 +4,91 @@
 {% block content %}
 <div class="page-header">
     <div>
+        <span class="eyebrow">Operations &amp; Analytics</span>
         <h1>Admin Command &amp; Analytics Dashboard</h1>
-        <p>Monitor campus hotspots, dispatch cleaning crews, and export audit-ready reports.</p>
+        <p>Monitor campus hotspots, dispatch cleaning crews, manage team access, and export audit-ready reports.</p>
     </div>
     <div class="flex-wrap">
-        <a href="{{ url_for('main.live_map') }}" class="btn btn-outline">🗺️ Live Map</a>
-        <a href="{{ url_for('admin.export_csv') }}" class="btn btn-primary">⬇️ Export CSV</a>
+        <a href="{{ url_for('main.live_map') }}" class="btn btn-outline">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg>
+            Live Map
+        </a>
+        <a href="{{ url_for('admin.export_csv') }}" class="btn btn-primary">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+        </a>
     </div>
 </div>
 
 <section class="grid-4">
     <div class="card kpi-card">
-        <span class="kpi-label">Total Reports</span>
-        <span class="kpi-value">{{ summary.total or 0 }}</span>
+        <div class="kpi-top">
+            <span class="kpi-label">Total Reports</span>
+            <span class="kpi-icon kpi-icon-info" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+        </div>
+        <span class="kpi-value" data-countup="{{ summary.total or 0 }}">{{ summary.total or 0 }}</span>
+        <span class="kpi-sub">Total logged incidents</span>
     </div>
     <div class="card kpi-card">
-        <span class="kpi-label">Pending Review</span>
-        <span class="kpi-value" style="color:var(--warning);">{{ summary.pending or 0 }}</span>
+        <div class="kpi-top">
+            <span class="kpi-label">Pending Review</span>
+            <span class="kpi-icon kpi-icon-warning" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+        </div>
+        <span class="kpi-value" style="color:var(--warning);" data-countup="{{ summary.pending or 0 }}">{{ summary.pending or 0 }}</span>
+        <span class="kpi-sub">Awaiting crew assignment</span>
     </div>
     <div class="card kpi-card">
-        <span class="kpi-label">Urgent Open</span>
-        <span class="kpi-value" style="color:var(--danger);">{{ summary.urgent or 0 }}</span>
+        <div class="kpi-top">
+            <span class="kpi-label">Urgent Open</span>
+            <span class="kpi-icon kpi-icon-danger" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+        </div>
+        <span class="kpi-value" style="color:var(--danger);" data-countup="{{ summary.urgent or 0 }}">{{ summary.urgent or 0 }}</span>
+        <span class="kpi-sub">Immediate escalation</span>
     </div>
     <div class="card kpi-card">
-        <span class="kpi-label">Avg. Resolution Time</span>
-        <span class="kpi-value" style="color:var(--primary);">{{ avg_hours }}h</span>
+        <div class="kpi-top">
+            <span class="kpi-label">Avg. Resolution Time</span>
+            <span class="kpi-icon kpi-icon-primary" aria-hidden="true">
+                <svg class="ico" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+        </div>
+        <span class="kpi-value" style="color:var(--primary);" data-countup="{{ avg_hours }}h">{{ avg_hours }}h</span>
+        <span class="kpi-sub">Mean turnaround speed</span>
     </div>
 </section>
 
 <section class="grid-3" style="margin-bottom:1.5rem;">
     <div class="card">
-        <h3 style="margin-top:0;font-size:1rem;">Reports by Campus Area</h3>
-        <canvas id="chart-area" height="210"></canvas>
+        <div class="card-header-bar">
+            <h3>Reports by Campus Area</h3>
+        </div>
+        <canvas id="chart-area" height="220"></canvas>
     </div>
     <div class="card">
-        <h3 style="margin-top:0;font-size:1rem;">Waste Categories</h3>
-        <canvas id="chart-category" height="210"></canvas>
+        <div class="card-header-bar">
+            <h3>Waste Categories</h3>
+        </div>
+        <canvas id="chart-category" height="220"></canvas>
     </div>
     <div class="card">
-        <h3 style="margin-top:0;font-size:1rem;">Status Breakdown</h3>
-        <canvas id="chart-status" height="210"></canvas>
+        <div class="card-header-bar">
+            <h3>Status Breakdown</h3>
+        </div>
+        <canvas id="chart-status" height="220"></canvas>
     </div>
 </section>
 
 <section class="card">
-    <h3 style="margin-top:0;">Dispatch &amp; Ticket Management</h3>
+    <div class="card-header-bar">
+        <h3>Dispatch &amp; Ticket Management</h3>
+        <span class="badge badge-assigned num">{{ reports|length }} tickets</span>
+    </div>
     <div class="table-wrap">
         <table>
             <thead>
@@ -65,30 +105,30 @@
                 {% for r in reports %}
                     <tr>
                         <td>
-                            <strong><a href="{{ url_for('main.report_detail', report_id=r.id) }}">{{ r.ticket_code }}</a></strong><br>
+                            <strong class="mono"><a href="{{ url_for('main.report_detail', report_id=r.id) }}">{{ r.ticket_code }}</a></strong><br>
                             <small class="muted">{{ r.created_at|dt }}</small>
                         </td>
                         <td>
-                            <strong>{{ r.area }}</strong> · {{ r.category }}<br>
-                            <small class="muted">{{ r.description[:85] }}{% if r.description|length > 85 %}...{% endif %}</small>
+                            <strong>{{ r.area }}</strong> · <span class="muted">{{ r.category }}</span><br>
+                            <small class="muted">{{ r.description[:80] }}{% if r.description|length > 80 %}...{% endif %}</small>
                         </td>
                         <td><span class="badge sev-{{ r.severity|lower }}">{{ r.severity }}</span></td>
-                        <td><span class="badge badge-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span></td>
+                        <td><span class="badge badge-{{ r.status|lower|replace(' ', '-') }}"><span class="badge-dot"></span>{{ r.status }}</span></td>
                         <td>
-                            <form action="{{ url_for('admin.assign_report', report_id=r.id) }}" method="post" class="flex-wrap">
+                            <form action="{{ url_for('admin.assign_report', report_id=r.id) }}" method="post" class="dispatch-form">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <select name="assigned_to" class="form-control" style="width:155px;padding:0.35rem 0.5rem;">
+                                <select name="assigned_to" class="form-control" style="width:155px;">
                                     <option value="">-- Unassigned --</option>
                                     {% for st in staff_members %}
                                         <option value="{{ st.id }}" {% if r.assigned_to == st.id %}selected{% endif %}>{{ st.name }}</option>
                                     {% endfor %}
                                 </select>
-                                <select name="severity" class="form-control" style="width:105px;padding:0.35rem 0.5rem;">
+                                <select name="severity" class="form-control" style="width:105px;">
                                     {% for sev in severity_levels %}
                                         <option value="{{ sev }}" {% if r.severity == sev %}selected{% endif %}>{{ sev }}</option>
                                     {% endfor %}
                                 </select>
-                                <select name="status" class="form-control" style="width:125px;padding:0.35rem 0.5rem;">
+                                <select name="status" class="form-control" style="width:125px;">
                                     {% for s in status_levels %}
                                         <option value="{{ s }}" {% if r.status == s %}selected{% endif %}>{{ s }}</option>
                                     {% endfor %}
@@ -97,7 +137,7 @@
                             </form>
                         </td>
                         <td>
-                            <div class="flex-wrap">
+                            <div class="flex-wrap" style="flex-wrap:nowrap;">
                                 {% if r.latitude and r.longitude %}
                                     <a href="https://www.google.com/maps/dir/?api=1&destination={{ r.latitude }},{{ r.longitude }}&travelmode=walking"
                                        target="_blank" rel="noopener" class="btn btn-sm btn-info">Map</a>
@@ -105,7 +145,7 @@
                                 <form action="{{ url_for('admin.delete_report', report_id=r.id) }}" method="post"
                                       onsubmit="return confirm('Delete {{ r.ticket_code }}?');" style="margin:0;">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    <button type="submit" class="btn btn-sm btn-danger-soft">Delete</button>
                                 </form>
                             </div>
                         </td>
@@ -116,10 +156,12 @@
     </div>
 </section>
 
-<section class="grid-2" style="margin-top:1.25rem;">
+<section class="grid-2" style="margin-top:1.35rem;">
     <div class="card">
-        <h3 style="margin-top:0;">Add Cleaning Staff / Admin</h3>
-        <p class="muted" style="font-size:0.85rem;">Create login accounts for housekeeping staff or co-admins. They sign in on the regular Sign In page.</p>
+        <div class="card-header-bar">
+            <h3>Add Cleaning Staff / Admin</h3>
+        </div>
+        <p class="muted" style="font-size:0.85rem;margin-top:0;">Create login accounts for housekeeping staff or co-admins. They sign in on the regular Sign In page.</p>
         <form action="{{ url_for('admin.create_team_user') }}" method="post">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="grid-2" style="gap:0.7rem;">
@@ -147,14 +189,22 @@
             </div>
             <div class="form-group">
                 <label for="staff-pwd">Initial Password (min 8 chars, letters &amp; numbers)</label>
-                <input id="staff-pwd" name="password" type="password" class="form-control" required minlength="8" placeholder="Set initial password">
+                <div class="password-wrap">
+                    <input id="staff-pwd" name="password" type="password" class="form-control" required minlength="8" placeholder="Set initial password">
+                    <button type="button" class="password-toggle" data-toggle-password="staff-pwd" aria-label="Show password">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Create Team Account</button>
         </form>
     </div>
 
     <div class="card">
-        <h3 style="margin-top:0;">Team Accounts</h3>
+        <div class="card-header-bar">
+            <h3>Team Accounts</h3>
+            <span class="badge badge-resolved num">{{ staff_members|length }} active</span>
+        </div>
         <div class="table-wrap">
             <table>
                 <thead>
@@ -171,10 +221,10 @@
                                     <form action="{{ url_for('admin.delete_team_user', user_id=st.id) }}" method="post"
                                           onsubmit="return confirm('Remove {{ st.name }}?');" style="margin:0;">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                        <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                                        <button type="submit" class="btn btn-sm btn-danger-soft">Remove</button>
                                     </form>
                                 {% else %}
-                                    <span class="muted" style="font-size:0.78rem;">You</span>
+                                    <span class="badge badge-resolved">You</span>
                                 {% endif %}
                             </td>
                         </tr>
@@ -192,34 +242,85 @@
 (function () {
     if (!window.Chart) return;
     const data = {{ chart_data|tojson }};
-    const palette = ["#15803d", "#0ea5e9", "#d97706", "#7c3aed", "#dc2626", "#059669", "#64748b"];
+    const palette = ["#717c4b", "#0369a1", "#b45309", "#6d28d9", "#dc2626", "#4f5d32", "#686c5e"];
+    let charts = [];
 
-    new Chart(document.getElementById("chart-area"), {
-        type: "bar",
-        data: {
-            labels: data.areas.labels,
-            datasets: [{ label: "Reports", data: data.areas.values, backgroundColor: "#15803d", borderRadius: 6 }]
-        },
-        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
-    });
+    function renderCharts() {
+        charts.forEach((c) => c.destroy());
+        charts = [];
 
-    new Chart(document.getElementById("chart-category"), {
-        type: "doughnut",
-        data: {
-            labels: data.categories.labels,
-            datasets: [{ data: data.categories.values, backgroundColor: palette }]
-        },
-        options: { plugins: { legend: { position: "bottom" } } }
-    });
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const tickColor = isDark ? "#939a83" : "#686c5e";
+        const gridColor = isDark ? "rgba(238,241,228,0.07)" : "rgba(31,32,27,0.07)";
+        const legendColor = isDark ? "#cfd5bf" : "#373a2f";
+        const borderSlice = isDark ? "#181d13" : "#ffffff";
 
-    new Chart(document.getElementById("chart-status"), {
-        type: "pie",
-        data: {
-            labels: data.statuses.labels,
-            datasets: [{ data: data.statuses.values, backgroundColor: ["#d97706", "#2563eb", "#7c3aed", "#15803d", "#dc2626"] }]
-        },
-        options: { plugins: { legend: { position: "bottom" } } }
-    });
+        Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
+        Chart.defaults.color = legendColor;
+        Chart.defaults.animation = { duration: 850, easing: "easeOutQuart" };
+
+        charts.push(new Chart(document.getElementById("chart-area"), {
+            type: "bar",
+            data: {
+                labels: data.areas.labels,
+                datasets: [{
+                    label: "Reports",
+                    data: data.areas.values,
+                    backgroundColor: isDark ? "#8ea05b" : "#717c4b",
+                    borderRadius: 8,
+                    maxBarThickness: 36
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { color: tickColor }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { stepSize: 1, color: tickColor }, grid: { color: gridColor } }
+                }
+            }
+        }));
+
+        charts.push(new Chart(document.getElementById("chart-category"), {
+            type: "doughnut",
+            data: {
+                labels: data.categories.labels,
+                datasets: [{
+                    data: data.categories.values,
+                    backgroundColor: palette,
+                    borderColor: borderSlice,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                cutout: "66%",
+                plugins: {
+                    legend: { position: "bottom", labels: { boxWidth: 12, padding: 14, color: legendColor } }
+                }
+            }
+        }));
+
+        charts.push(new Chart(document.getElementById("chart-status"), {
+            type: "doughnut",
+            data: {
+                labels: data.statuses.labels,
+                datasets: [{
+                    data: data.statuses.values,
+                    backgroundColor: ["#b45309", "#0369a1", "#6d28d9", "#717c4b", "#dc2626"],
+                    borderColor: borderSlice,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                cutout: "58%",
+                plugins: {
+                    legend: { position: "bottom", labels: { boxWidth: 12, padding: 14, color: legendColor } }
+                }
+            }
+        }));
+    }
+
+    renderCharts();
+    window.addEventListener("cleancampus:theme", renderCharts);
 })();
 </script>
 {% endblock %}

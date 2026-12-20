@@ -41,6 +41,10 @@ class Config:
     SESSION_COOKIE_SECURE = os.environ.get("CLEANCAMPUS_HTTPS", "0") == "1"
     PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
 
+    # Developer & Campus Branding
+    APP_DEVELOPER = "Vaishnav Gore"
+    APP_VERSION = "2.0"
+
     # Default campus center: Samarth Engineering College, Belhe
     CAMPUS_NAME = "Samarth Engineering College, Belhe"
     CAMPUS_LAT = 19.1246

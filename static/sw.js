@@ -1,4 +1,4 @@
-const CACHE_NAME = "cleancampus-shell-v2";
+const CACHE_NAME = "cleancampus-shell-v6";
 const SHELL_ASSETS = [
   "/",
   "/static/css/style.css",

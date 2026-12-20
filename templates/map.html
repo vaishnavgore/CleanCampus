@@ -4,11 +4,12 @@
 {% block content %}
 <div class="page-header">
     <div>
+        <span class="eyebrow">Interactive Routing</span>
         <h1>Cleanup Map</h1>
         <p>Nearest spots ranked by live GPS. Tap <strong>Navigate Here</strong> for walking directions.</p>
     </div>
     <div class="flex-wrap">
-        <select id="map-status-filter" class="form-control" style="width:auto;min-height:36px;">
+        <select id="map-status-filter" class="form-control" style="width:auto;min-height:38px;">
             <option value="OPEN" selected>Open Spots</option>
             <option value="Pending">Pending</option>
             <option value="Assigned">Assigned</option>
@@ -16,7 +17,10 @@
             <option value="Resolved">Resolved</option>
             <option value="ALL">All</option>
         </select>
-        <button type="button" id="btn-locate-me" class="btn btn-sm btn-primary">📍 My GPS</button>
+        <button type="button" id="btn-locate-me" class="btn btn-sm btn-primary">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+            My GPS
+        </button>
     </div>
 </div>
 
@@ -36,7 +40,7 @@
     <div id="spots-sidebar" class="spot-list">
         <div class="card muted">Loading spots...</div>
     </div>
-    <div class="card" style="padding:0.4rem;">
+    <div class="card" style="padding:0.45rem;">
         <div id="cleanup-nav-map" class="map-box map-box-lg"
              data-default-lat="{{ campus_lat }}"
              data-default-lng="{{ campus_lng }}"></div>

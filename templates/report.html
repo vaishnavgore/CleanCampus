@@ -4,28 +4,36 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1>Report Waste</h1>
-        <p>Snap or upload a photo — your live GPS locks automatically for cleanup navigation.</p>
+        <span class="eyebrow">New Submission</span>
+        <h1>Report Campus Waste</h1>
+        <p>Snap or upload a photo — your live GPS locks automatically for cleanup crew navigation.</p>
     </div>
 </div>
 
 <form method="post" enctype="multipart/form-data" class="grid-2">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="card">
+        <div class="card-header-bar">
+            <h2><span class="step-badge">1</span> Photo &amp; Issue Details</h2>
+            <span class="muted" style="font-size:0.76rem;">EXIF GPS supported</span>
+        </div>
+
         <div class="form-group">
-            <label>1. Photo (Auto-captures GPS)</label>
+            <label>Evidence Photo (Auto-captures GPS)</label>
             <div id="upload-zone" class="upload-zone">
-                <div class="flex-wrap" style="justify-content:center;margin-bottom:0.45rem;">
+                <div class="flex-wrap" style="justify-content:center;margin-bottom:0.55rem;">
                     <label class="btn btn-primary" style="margin:0;cursor:pointer;">
-                        📷 Take Photo
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                        Take Photo
                         <input id="camera-input" type="file" accept="image/*" capture="environment" style="display:none;">
                     </label>
                     <label class="btn btn-outline" style="margin:0;cursor:pointer;">
-                        📁 Upload
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Upload File
                         <input id="image-input" name="image" type="file" accept="image/*" style="display:none;">
                     </label>
                 </div>
-                <small class="muted">Checks photo EXIF GPS &amp; locks your live location.</small>
+                <small class="muted">Drop an image here, take a live photo, or upload from gallery.</small>
                 <img id="image-preview" class="preview-img" alt="Selected photo preview" style="display:none;">
             </div>
         </div>
@@ -40,7 +48,7 @@
                 </select>
             </div>
             <div class="form-group">
-                <label for="category">Category</label>
+                <label for="category">Waste Category</label>
                 <select id="category" name="category" class="form-control" required>
                     {% for cat in waste_categories %}
                         <option value="{{ cat }}">{{ cat }}</option>
@@ -50,10 +58,10 @@
         </div>
 
         <div class="form-group">
-            <label>Severity</label>
+            <label>Severity Level</label>
             <div class="seg-group">
                 {% for sev in severity_levels %}
-                    <label class="seg-option" style="margin:0;">
+                    <label class="seg-option" data-sev="{{ sev }}" style="margin:0;">
                         <input type="radio" name="severity" value="{{ sev }}" {% if sev == 'Medium' %}checked{% endif %}>
                         <span>{{ sev }}</span>
                     </label>
@@ -62,9 +70,9 @@
         </div>
 
         <div class="form-group">
-            <label for="description">Description</label>
+            <label for="description">Description &amp; Landmark</label>
             <textarea id="description" name="description" rows="3" class="form-control" required
-                      placeholder="Short landmark or waste details..."></textarea>
+                      placeholder="Describe the waste issue and nearby landmark..."></textarea>
         </div>
 
         <div class="grid-2" style="gap:0.75rem;">
@@ -81,17 +89,26 @@
             </div>
         </div>
 
-        <button type="submit" class="btn btn-primary" style="width:100%;min-height:46px;">Submit Report</button>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Submit Report
+        </button>
     </div>
 
     <div class="card">
-        <div class="flex-between" style="margin-bottom:0.65rem;">
-            <strong style="font-size:0.95rem;">2. Cleanup Pin Location</strong>
-            <button type="button" id="btn-detect-gps" class="btn btn-sm btn-outline">📍 Refresh GPS</button>
+        <div class="card-header-bar">
+            <h2><span class="step-badge">2</span> Cleanup Pin Location</h2>
+            <button type="button" id="btn-detect-gps" class="btn btn-sm btn-outline">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+                Refresh GPS
+            </button>
         </div>
 
         <div class="gps-banner">
-            <span id="gps-status-text">Waiting for GPS lock...</span>
+            <span style="display:inline-flex;align-items:center;gap:0.5rem;">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="gps-status-text">Waiting for GPS lock...</span>
+            </span>
         </div>
 
         <div id="report-picker-map" class="map-box"
@@ -99,8 +116,8 @@
              data-default-lng="{{ campus_lng }}"
              data-authed="{{ 1 if current_user else 0 }}"></div>
 
-        <p class="muted" style="font-size:0.8rem;margin:0.65rem 0 0;">
-            Tap the map or drag the pin to adjust the exact spot.
+        <p class="muted" style="font-size:0.81rem;margin:0.75rem 0 0;">
+            Tap anywhere on the map or drag the marker pin to fine-tune the exact cleanup spot.
         </p>
 
         <input type="hidden" id="latitude" name="latitude">

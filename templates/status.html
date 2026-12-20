@@ -4,16 +4,23 @@
 {% block content %}
 <div class="page-header">
     <div>
+        <span class="eyebrow">Campus Tracker</span>
         <h1>Reports Feed</h1>
-        <p>Track, upvote, or navigate to any reported spot.</p>
+        <p>Track status updates, confirm active issues, or navigate directly to any reported spot.</p>
     </div>
-    <a href="{{ url_for('main.report') }}" class="btn btn-sm btn-primary">+ New Report</a>
+    <a href="{{ url_for('main.report') }}" class="btn btn-primary">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Report
+    </a>
 </div>
 
-<form method="get" class="card" style="margin-bottom:1rem;padding:0.9rem;">
-    <div class="grid-2" style="gap:0.6rem;margin-bottom:0.65rem;">
-        <input type="text" name="q" class="form-control" placeholder="Search ticket ID, area, keyword..." value="{{ filters.q }}">
-        <div class="flex-wrap" style="flex-wrap:nowrap;">
+<form method="get" class="card" style="margin-bottom:1.15rem;padding:1rem;">
+    <div class="grid-2" style="gap:0.65rem;margin-bottom:0.75rem;">
+        <div class="input-icon-wrap">
+            <svg class="ico ico-sm input-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" name="q" class="form-control" placeholder="Search ticket ID, area, or keyword..." value="{{ filters.q }}">
+        </div>
+        <div class="filter-bar-row">
             <select name="area" class="form-control">
                 <option value="">All Areas</option>
                 {% for a in campus_areas %}
@@ -25,7 +32,7 @@
                 <option value="severity" {% if filters.sort == 'severity' %}selected{% endif %}>Severity</option>
                 <option value="upvotes" {% if filters.sort == 'upvotes' %}selected{% endif %}>Upvotes</option>
             </select>
-            <button type="submit" class="btn btn-primary">Go</button>
+            <button type="submit" class="btn btn-primary">Apply</button>
         </div>
     </div>
     <div class="chip-row">
@@ -44,35 +51,51 @@
             <article class="card card-hover card-report">
                 <div class="card-report-body">
                     {% if r.image_path %}
-                        <img class="report-thumb" src="{{ url_for('static', filename='uploads/reports/' + r.image_path) }}" alt="Reported issue">
+                        <div class="card-media">
+                            <img class="report-thumb" src="{{ url_for('static', filename='uploads/reports/' + r.image_path) }}" alt="Reported issue">
+                            <div class="card-media-overlay">
+                                <span class="badge sev-{{ r.severity|lower }}">{{ r.severity }}</span>
+                                <span class="badge badge-{{ r.status|lower|replace(' ', '-') }}"><span class="badge-dot"></span>{{ r.status }}</span>
+                            </div>
+                        </div>
                     {% else %}
-                        <div class="report-thumb-placeholder">📍 {{ r.area }} · {{ r.category }}</div>
+                        <div class="report-thumb-placeholder">
+                            <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span>{{ r.area }} · {{ r.category }}</span>
+                        </div>
+                        <div class="flex-between" style="margin-bottom:0.4rem;">
+                            <span class="badge sev-{{ r.severity|lower }}">{{ r.severity }}</span>
+                            <span class="badge badge-{{ r.status|lower|replace(' ', '-') }}"><span class="badge-dot"></span>{{ r.status }}</span>
+                        </div>
                     {% endif %}
-                    <div class="flex-between" style="margin-bottom:0.35rem;">
-                        <strong>{{ r.area }}</strong>
-                        <span class="badge badge-{{ r.status|lower|replace(' ', '-') }}">{{ r.status }}</span>
+                    <div class="flex-between" style="margin-bottom:0.3rem;">
+                        <strong style="font-size:0.98rem;">{{ r.area }}</strong>
+                        <span class="mono muted">{{ r.ticket_code }}</span>
                     </div>
-                    <div class="flex-wrap" style="margin-bottom:0.45rem;">
-                        <span class="badge sev-{{ r.severity|lower }}">{{ r.severity }}</span>
-                        <span class="muted" style="font-size:0.76rem;">{{ r.ticket_code }}</span>
+                    <div class="muted" style="font-size:0.77rem;font-weight:600;margin-bottom:0.45rem;">
+                        {{ r.category }}
                         {% if r.latitude and r.longitude %}
-                            <span class="muted" style="font-size:0.74rem;">· 📍 {{ r.location_source|upper }}</span>
+                            · {{ r.location_source|upper }} GPS
                         {% endif %}
                     </div>
-                    <p style="margin:0 0 0.55rem;font-size:0.87rem;color:var(--text-muted);">{{ r.description }}</p>
+                    <p style="margin:0 0 0.65rem;font-size:0.86rem;color:var(--text-muted);">{{ r.description }}</p>
                     <div class="muted" style="font-size:0.76rem;">
                         {{ r.reporter_name }} · {{ r.created_at|dt }}
                     </div>
                 </div>
                 <div class="card-report-footer">
-                    <button type="button" class="btn btn-sm btn-outline" data-upvote-id="{{ r.id }}">
-                        👍 <span data-upvote-count>{{ r.upvotes }}</span>
+                    <button type="button" class="btn btn-sm btn-outline" data-upvote-id="{{ r.id }}" title="Confirm this issue">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+                        <span class="num" data-upvote-count>{{ r.upvotes }}</span>
                     </button>
                     <div class="flex-wrap">
                         <a href="{{ url_for('main.report_detail', report_id=r.id) }}" class="btn btn-sm btn-outline">Details</a>
                         {% if r.latitude and r.longitude %}
                             <a href="https://www.google.com/maps/dir/?api=1&destination={{ r.latitude }},{{ r.longitude }}&travelmode=walking"
-                               target="_blank" rel="noopener" class="btn btn-sm btn-info">Go</a>
+                               target="_blank" rel="noopener" class="btn btn-sm btn-info">
+                                <svg class="ico ico-sm" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                                Go
+                            </a>
                         {% endif %}
                     </div>
                 </div>
@@ -80,6 +103,6 @@
         {% endfor %}
     </div>
 {% else %}
-    <div class="card muted">No reports match your current filters.</div>
+    <div class="card muted" style="text-align:center;padding:2rem;">No reports match your current filters.</div>
 {% endif %}
 {% endblock %}

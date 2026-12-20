@@ -2,10 +2,15 @@
 {% block title %}Sign In{% endblock %}
 
 {% block content %}
-<div style="max-width:440px;margin:1.25rem auto;">
-    <div class="card">
-        <h1 style="margin-top:0;">Sign In</h1>
-        <p class="muted" style="font-size:0.88rem;">Access your CleanCampus account to track reports, dispatch crews, or manage campus analytics.</p>
+<div class="auth-shell">
+    <div class="card auth-card">
+        <div class="auth-brand" aria-hidden="true" style="padding:0;overflow:hidden;background:none;">
+            <img src="{{ url_for('static', filename='images/icon.svg') }}" alt="" style="width:100%;height:100%;display:block;">
+        </div>
+        <h1 style="margin-bottom:0.35rem;font-size:1.55rem;">Welcome back</h1>
+        <p class="muted" style="font-size:0.89rem;margin-top:0;margin-bottom:1.25rem;">
+            Sign in to CleanCampus to track reports, dispatch crews, or manage campus analytics.
+        </p>
 
         <form method="post">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -15,13 +20,18 @@
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
-                <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password" placeholder="••••••••">
+                <div class="password-wrap">
+                    <input id="password" name="password" type="password" class="form-control" required autocomplete="current-password" placeholder="Enter your password">
+                    <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Show password">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%;min-height:44px;">Sign In</button>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.25rem;">Sign In</button>
         </form>
 
-        <p class="muted" style="margin-top:1rem;margin-bottom:0;font-size:0.86rem;text-align:center;">
-            New student? <a href="{{ url_for('auth.register') }}">Create an account</a>
+        <p class="muted" style="margin-top:1.15rem;margin-bottom:0;font-size:0.86rem;text-align:center;">
+            New student? <a href="{{ url_for('auth.register') }}" style="font-weight:700;">Create an account</a>
         </p>
         <p class="muted" style="margin-top:0.55rem;margin-bottom:0;font-size:0.78rem;text-align:center;">
             Admin &amp; Cleaning Staff sign in here with credentials issued by the administrator.

@@ -10,9 +10,11 @@ def get_db() -> sqlite3.Connection:
     if "db" not in g:
         db_path = current_app.config["DATABASE_PATH"]
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
-        conn = sqlite3.connect(db_path)
+        conn = sqlite3.connect(db_path, timeout=10.0)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON;")
+        conn.execute("PRAGMA journal_mode = WAL;")
+        conn.execute("PRAGMA busy_timeout = 5000;")
         g.db = conn
     return g.db
 
