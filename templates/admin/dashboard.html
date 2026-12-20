@@ -246,6 +246,46 @@
         </div>
     </div>
 </section>
+
+<section class="card" style="margin-top:1.35rem;">
+    <div class="card-header-bar">
+        <h3>College Campus Location Pin</h3>
+        <button type="button" id="btn-admin-campus-gps" class="btn btn-sm btn-outline">Detect My Current GPS</button>
+    </div>
+    <p class="muted" style="font-size:0.85rem;margin-top:0;">
+        Set your exact college campus coordinates by tapping on the map, dragging the pin, or pasting latitude &amp; longitude from Google Maps.
+    </p>
+    <form action="{{ url_for('admin.update_campus_location') }}" method="post" class="grid-2" style="align-items:start;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div>
+            <div class="form-group">
+                <label for="campus-name-input">College / Campus Name</label>
+                <input id="campus-name-input" name="campus_name" type="text" class="form-control" required maxlength="120" value="{{ campus_name }}">
+            </div>
+            <div class="form-group">
+                <label for="campus-address-input">Campus Address</label>
+                <input id="campus-address-input" name="campus_address" type="text" class="form-control" maxlength="220" value="{{ campus_address }}" placeholder="Gat No. 28/1, Bangarwadi, Belhe...">
+            </div>
+            <div class="grid-2" style="gap:0.7rem;">
+                <div class="form-group">
+                    <label for="campus-lat-input">Latitude</label>
+                    <input id="campus-lat-input" name="campus_lat" type="number" step="0.000001" class="form-control mono" required value="{{ '%.6f'|format(campus_lat) }}">
+                </div>
+                <div class="form-group">
+                    <label for="campus-lng-input">Longitude</label>
+                    <input id="campus-lng-input" name="campus_lng" type="number" step="0.000001" class="form-control mono" required value="{{ '%.6f'|format(campus_lng) }}">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Save College Location</button>
+        </div>
+        <div>
+            <div id="admin-campus-map" class="map-box" style="height:260px;"
+                 data-lat="{{ campus_lat }}"
+                 data-lng="{{ campus_lng }}"></div>
+            <small class="muted" style="display:block;margin-top:0.45rem;">Tap anywhere or drag the pin to adjust your campus center.</small>
+        </div>
+    </form>
+</section>
 {% endblock %}
 
 {% block scripts %}
@@ -366,6 +406,77 @@
             applyAdminFilter();
         });
     });
+
+    // Interactive Admin College Campus Location Map
+    const campusMapEl = document.getElementById("admin-campus-map");
+    if (campusMapEl && window.L) {
+        const latInput = document.getElementById("campus-lat-input");
+        const lngInput = document.getElementById("campus-lng-input");
+        const gpsBtn = document.getElementById("btn-admin-campus-gps");
+        const initLat = parseFloat(campusMapEl.dataset.lat || "19.118187");
+        const initLng = parseFloat(campusMapEl.dataset.lng || "74.174388");
+
+        const cmap = L.map("admin-campus-map").setView([initLat, initLng], 17);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(cmap);
+
+        const cMarker = L.marker([initLat, initLng], { draggable: true }).addTo(cmap);
+        const cCircle = L.circle([initLat, initLng], {
+            radius: 180,
+            color: "#717c4b",
+            fillColor: "#717c4b",
+            fillOpacity: 0.12,
+            weight: 1.5
+        }).addTo(cmap);
+
+        function moveCampusPin(lat, lng) {
+            cMarker.setLatLng([lat, lng]);
+            cCircle.setLatLng([lat, lng]);
+            cmap.setView([lat, lng], 17);
+            if (latInput) latInput.value = Number(lat).toFixed(6);
+            if (lngInput) lngInput.value = Number(lng).toFixed(6);
+        }
+
+        cmap.on("click", (e) => moveCampusPin(e.latlng.lat, e.latlng.lng));
+        cMarker.on("dragend", (e) => {
+            const pos = e.target.getLatLng();
+            moveCampusPin(pos.lat, pos.lng);
+        });
+        [latInput, lngInput].forEach((inp) => {
+            if (!inp) return;
+            inp.addEventListener("change", () => {
+                const lt = parseFloat(latInput.value);
+                const lg = parseFloat(lngInput.value);
+                if (Number.isFinite(lt) && Number.isFinite(lg)) moveCampusPin(lt, lg);
+            });
+        });
+        if (gpsBtn) {
+            gpsBtn.addEventListener("click", () => {
+                if (!navigator.geolocation) {
+                    if (window.ccToast) window.ccToast("Browser geolocation is unavailable.", "warning");
+                    return;
+                }
+                gpsBtn.disabled = true;
+                gpsBtn.textContent = "Detecting...";
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        gpsBtn.disabled = false;
+                        gpsBtn.textContent = "Detect My Current GPS";
+                        moveCampusPin(pos.coords.latitude, pos.coords.longitude);
+                        if (window.ccToast) window.ccToast("GPS pin moved — click Save College Location.", "success");
+                    },
+                    () => {
+                        gpsBtn.disabled = false;
+                        gpsBtn.textContent = "Detect My Current GPS";
+                        if (window.ccToast) window.ccToast("Allow location permission to auto-detect campus GPS.", "warning");
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            });
+        }
+    }
 })();
 </script>
 {% endblock %}

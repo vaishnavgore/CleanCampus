@@ -29,6 +29,7 @@
     <span><span class="legend-dot" style="background:#2563eb;"></span>Assigned</span>
     <span><span class="legend-dot" style="background:#7c3aed;"></span>In Progress</span>
     <span><span class="legend-dot" style="background:#717c4b;"></span>Resolved</span>
+    <span><span class="legend-dot" style="background:#4f5d32;"></span>College</span>
     <span><span class="legend-dot" style="background:#0ea5e9;"></span>You</span>
 </div>
 
@@ -43,7 +44,8 @@
     <div class="card" style="padding:0.45rem;">
         <div id="cleanup-nav-map" class="map-box map-box-lg"
              data-default-lat="{{ campus_lat }}"
-             data-default-lng="{{ campus_lng }}"></div>
+             data-default-lng="{{ campus_lng }}"
+             data-campus-name="{{ campus_name }}"></div>
     </div>
 </div>
 {% endblock %}

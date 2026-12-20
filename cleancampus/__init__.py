@@ -3,7 +3,7 @@ from flask import Flask, abort, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
-from .db import close_db, init_db
+from .db import close_db, get_campus_settings, init_db
 from .routes.admin import admin_bp
 from .routes.api import api_bp
 from .routes.auth import auth_bp
@@ -64,13 +64,15 @@ def create_app(test_config=None) -> Flask:
 
     @app.context_processor
     def inject_globals():
+        campus = get_campus_settings()
         return {
             "current_user": get_current_user(),
             "app_developer": app.config["APP_DEVELOPER"],
             "app_version": app.config["APP_VERSION"],
-            "campus_name": app.config["CAMPUS_NAME"],
-            "campus_lat": app.config["CAMPUS_LAT"],
-            "campus_lng": app.config["CAMPUS_LNG"],
+            "campus_name": campus["campus_name"],
+            "campus_address": campus["campus_address"],
+            "campus_lat": campus["campus_lat"],
+            "campus_lng": campus["campus_lng"],
             "campus_areas": app.config["CAMPUS_AREAS"],
             "waste_categories": app.config["WASTE_CATEGORIES"],
             "severity_levels": app.config["SEVERITY_LEVELS"],

@@ -229,6 +229,28 @@ class CleanCampusSecurityAndFeatureTestCase(unittest.TestCase):
         self.assertEqual(staff_login.status_code, 200)
         self.assertIn(b"Cleaning Staff Field Queue", staff_login.data)
 
+        # Admin updates college campus location pin & home map reflects it
+        csrf_mahesh = self._get_csrf("/staff/")
+        self.client.post("/auth/logout", data={"csrf_token": csrf_mahesh})
+        self._login("admin@cleancampus.edu", "admin123")
+        csrf_camp = self._get_csrf("/admin/")
+        camp_res = self.client.post(
+            "/admin/campus",
+            data={
+                "csrf_token": csrf_camp,
+                "campus_name": "Samarth Engineering College, Belhe",
+                "campus_address": "Bangarwadi, Belhe, Pune",
+                "campus_lat": "19.118187",
+                "campus_lng": "74.174388",
+            },
+            follow_redirects=True,
+        )
+        self.assertEqual(camp_res.status_code, 200)
+        self.assertIn(b"College location updated", camp_res.data)
+        home = self.client.get("/")
+        self.assertIn(b"19.118187", home.data)
+        self.assertIn(b"74.174388", home.data)
+
     def test_registration_password_change_and_rate_limiting(self):
         csrf = self._get_csrf("/auth/register")
         reg = self.client.post(

@@ -235,3 +235,38 @@ def delete_team_user(user_id: int):
         db.commit()
         flash(f"Removed team account: {target['name']}.", "info")
     return redirect(url_for("admin.dashboard"))
+
+
+@admin_bp.route("/campus", methods=["POST"])
+@role_required("admin")
+def update_campus_location():
+    campus_name = request.form.get("campus_name", "").strip()[:120]
+    campus_address = request.form.get("campus_address", "").strip()[:220]
+    try:
+        campus_lat = float(request.form.get("campus_lat", ""))
+        campus_lng = float(request.form.get("campus_lng", ""))
+    except (TypeError, ValueError):
+        flash("Enter valid numeric latitude and longitude coordinates.", "danger")
+        return redirect(url_for("admin.dashboard"))
+
+    if not campus_name or not (-90.0 <= campus_lat <= 90.0) or not (-180.0 <= campus_lng <= 180.0):
+        flash("Provide a college name and valid GPS coordinates.", "warning")
+        return redirect(url_for("admin.dashboard"))
+
+    db = get_db()
+    db.execute(
+        """
+        INSERT INTO campus_settings (id, campus_name, campus_address, campus_lat, campus_lng, updated_at)
+        VALUES (1, ?, ?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET
+            campus_name = excluded.campus_name,
+            campus_address = excluded.campus_address,
+            campus_lat = excluded.campus_lat,
+            campus_lng = excluded.campus_lng,
+            updated_at = excluded.updated_at
+        """,
+        (campus_name, campus_address, round(campus_lat, 6), round(campus_lng, 6), datetime.now().isoformat(timespec="seconds")),
+    )
+    db.commit()
+    flash(f"College location updated: {campus_name} ({campus_lat:.5f}, {campus_lng:.5f}).", "success")
+    return redirect(url_for("admin.dashboard"))

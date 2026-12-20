@@ -2,8 +2,9 @@
     const mapEl = document.getElementById("report-picker-map");
     if (!mapEl) return;
 
-    const defaultLat = parseFloat(mapEl.dataset.defaultLat || "19.1246");
-    const defaultLng = parseFloat(mapEl.dataset.defaultLng || "74.1618");
+    const defaultLat = parseFloat(mapEl.dataset.defaultLat || "19.118187");
+    const defaultLng = parseFloat(mapEl.dataset.defaultLng || "74.174388");
+    const campusName = mapEl.dataset.campusName || "College Campus";
 
     const latInput = document.getElementById("latitude");
     const lngInput = document.getElementById("longitude");
@@ -11,6 +12,7 @@
     const srcInput = document.getElementById("location_source");
     const gpsStatusEl = document.getElementById("gps-status-text");
     const gpsBtn = document.getElementById("btn-detect-gps");
+    const useCampusBtn = document.getElementById("btn-use-campus");
 
     const cameraInput = document.getElementById("camera-input");
     const fileInput = document.getElementById("image-input");
@@ -29,6 +31,15 @@
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    L.circle([defaultLat, defaultLng], {
+        radius: 180,
+        color: "#717c4b",
+        fillColor: "#717c4b",
+        fillOpacity: 0.08,
+        weight: 1.5,
+        dashArray: "5, 5",
     }).addTo(map);
 
     let marker = null;
@@ -77,7 +88,7 @@
 
     function captureLiveGPS(triggerReason) {
         if (!navigator.geolocation) {
-            gpsStatusEl.textContent = "Browser GPS unavailable. Tap anywhere on the map to pin the spot.";
+            setPin(defaultLat, defaultLng, null, campusName + " (Drag to adjust)", "manual");
             return;
         }
         gpsStatusEl.textContent = `${triggerReason} — capturing your live GPS coordinates...`;
@@ -87,7 +98,7 @@
             },
             function () {
                 if (!latInput.value) {
-                    gpsStatusEl.textContent = "Live GPS unavailable. Tap the map to drop a pin.";
+                    setPin(defaultLat, defaultLng, null, campusName + " (Drag to adjust)", "manual");
                 }
             },
             { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -97,6 +108,12 @@
     map.on("click", function (e) {
         setPin(e.latlng.lat, e.latlng.lng, null, "Pinned on map", "manual");
     });
+
+    if (useCampusBtn) {
+        useCampusBtn.addEventListener("click", function () {
+            setPin(defaultLat, defaultLng, null, campusName + " (Campus Pin)", "manual");
+        });
+    }
 
     if (gpsBtn) {
         gpsBtn.addEventListener("click", function () {

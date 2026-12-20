@@ -45,10 +45,14 @@ class Config:
     APP_DEVELOPER = "Vaishnav Gore"
     APP_VERSION = "2.0"
 
-    # Default campus center: Samarth Engineering College, Belhe
-    CAMPUS_NAME = "Samarth Engineering College, Belhe"
-    CAMPUS_LAT = 19.1246
-    CAMPUS_LNG = 74.1618
+    # Default campus center: Samarth Engineering College, Belhe (Gat No. 28/1, Bangarwadi)
+    CAMPUS_NAME = os.environ.get("CLEANCAMPUS_NAME", "Samarth Engineering College, Belhe")
+    CAMPUS_ADDRESS = os.environ.get(
+        "CLEANCAMPUS_ADDRESS",
+        "Gat No. 28/1, Bangarwadi, Post Belhe, Tal. Junnar, Pune 412410",
+    )
+    CAMPUS_LAT = float(os.environ.get("CLEANCAMPUS_CAMPUS_LAT", "19.118187"))
+    CAMPUS_LNG = float(os.environ.get("CLEANCAMPUS_CAMPUS_LNG", "74.174388"))
 
     CAMPUS_AREAS = [
         "Hostel",

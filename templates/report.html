@@ -99,10 +99,13 @@
     <div class="card">
         <div class="card-header-bar">
             <h2><span class="step-badge">2</span> Cleanup Pin Location</h2>
-            <button type="button" id="btn-detect-gps" class="btn btn-sm btn-outline">
-                <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
-                Refresh GPS
-            </button>
+            <div class="flex-wrap">
+                <button type="button" id="btn-use-campus" class="btn btn-sm btn-outline">Pin College</button>
+                <button type="button" id="btn-detect-gps" class="btn btn-sm btn-outline">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg>
+                    Refresh GPS
+                </button>
+            </div>
         </div>
 
         <div class="gps-banner">
@@ -115,6 +118,7 @@
         <div id="report-picker-map" class="map-box"
              data-default-lat="{{ campus_lat }}"
              data-default-lng="{{ campus_lng }}"
+             data-campus-name="{{ campus_name }}"
              data-authed="{{ 1 if current_user else 0 }}"></div>
 
         <p class="muted" style="font-size:0.81rem;margin:0.75rem 0 0;">

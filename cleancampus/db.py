@@ -82,12 +82,60 @@ def init_db(seed_demo: bool = True) -> None:
             note TEXT DEFAULT '',
             created_at TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS campus_settings (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            campus_name TEXT NOT NULL,
+            campus_address TEXT DEFAULT '',
+            campus_lat REAL NOT NULL,
+            campus_lng REAL NOT NULL,
+            updated_at TEXT NOT NULL
+        );
         """
     )
+    existing_campus = db.execute("SELECT COUNT(*) FROM campus_settings WHERE id = 1").fetchone()[0]
+    if existing_campus == 0:
+        db.execute(
+            """
+            INSERT INTO campus_settings (id, campus_name, campus_address, campus_lat, campus_lng, updated_at)
+            VALUES (1, ?, ?, ?, ?, ?)
+            """,
+            (
+                current_app.config["CAMPUS_NAME"],
+                current_app.config.get("CAMPUS_ADDRESS", ""),
+                float(current_app.config["CAMPUS_LAT"]),
+                float(current_app.config["CAMPUS_LNG"]),
+                datetime.now().isoformat(timespec="seconds"),
+            ),
+        )
     db.commit()
 
     if seed_demo:
         _seed_initial_data(db)
+
+
+def get_campus_settings() -> dict:
+    """Return active campus name, address, and GPS coordinates from DB with config fallback."""
+    fallback = {
+        "campus_name": current_app.config["CAMPUS_NAME"],
+        "campus_address": current_app.config.get("CAMPUS_ADDRESS", ""),
+        "campus_lat": float(current_app.config["CAMPUS_LAT"]),
+        "campus_lng": float(current_app.config["CAMPUS_LNG"]),
+    }
+    try:
+        row = get_db().execute(
+            "SELECT campus_name, campus_address, campus_lat, campus_lng FROM campus_settings WHERE id = 1"
+        ).fetchone()
+        if row:
+            return {
+                "campus_name": row["campus_name"],
+                "campus_address": row["campus_address"] or "",
+                "campus_lat": float(row["campus_lat"]),
+                "campus_lng": float(row["campus_lng"]),
+            }
+    except sqlite3.Error:
+        pass
+    return fallback
 
 
 def _seed_initial_data(db: sqlite3.Connection) -> None:
@@ -131,8 +179,8 @@ def _seed_initial_data(db: sqlite3.Connection) -> None:
             "Overflowing Bin",
             "Urgent",
             "Main canteen dustbin near seating area is overflowing after lunch break and attracting flies.",
-            19.1249,
-            74.1623,
+            19.1185,
+            74.1749,
             8.0,
             "gps",
             "Pending",
@@ -151,8 +199,8 @@ def _seed_initial_data(db: sqlite3.Connection) -> None:
             "Litter / Plastic",
             "High",
             "Plastic bottles and snack wrappers scattered behind Boys Hostel B-Wing staircase.",
-            19.1238,
-            74.1609,
+            19.1176,
+            74.1736,
             12.0,
             "gps",
             "Assigned",
@@ -171,8 +219,8 @@ def _seed_initial_data(db: sqlite3.Connection) -> None:
             "Drainage / Waterlogging",
             "High",
             "Clogged storm drain near two-wheeler parking shed causing stagnant dirty water.",
-            19.1253,
-            74.1612,
+            19.1189,
+            74.1739,
             10.0,
             "exif",
             "In Progress",
@@ -191,8 +239,8 @@ def _seed_initial_data(db: sqlite3.Connection) -> None:
             "Damaged Bin",
             "Medium",
             "Green dry-waste bin lid is broken near the main security gate.",
-            19.1258,
-            74.1628,
+            19.1192,
+            74.1752,
             15.0,
             "manual",
             "Resolved",
@@ -211,8 +259,8 @@ def _seed_initial_data(db: sqlite3.Connection) -> None:
             "Hazardous / E-Waste",
             "Medium",
             "Old burnt fluorescent tubes and broken lab cables stacked outside Electronics Lab.",
-            19.1243,
-            74.1617,
+            19.1179,
+            74.1741,
             9.0,
             "gps",
             "Resolved",

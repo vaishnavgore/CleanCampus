@@ -47,7 +47,8 @@
         </div>
         <div id="home-campus-map" class="home-map-box"
              data-default-lat="{{ campus_lat }}"
-             data-default-lng="{{ campus_lng }}"></div>
+             data-default-lng="{{ campus_lng }}"
+             data-campus-name="{{ campus_name }}"></div>
     </div>
 </section>
 
@@ -154,10 +155,30 @@
 (function () {
     const el = document.getElementById("home-campus-map");
     if (!el || !window.L) return;
-    const lat = parseFloat(el.dataset.defaultLat || "19.1246");
-    const lng = parseFloat(el.dataset.defaultLng || "74.1618");
+    const lat = parseFloat(el.dataset.defaultLat || "19.118187");
+    const lng = parseFloat(el.dataset.defaultLng || "74.174388");
+    const campusName = el.dataset.campusName || "Campus Center";
     const map = L.map("home-campus-map", { zoomControl: false, attributionControl: false }).setView([lat, lng], 17);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+
+    L.circle([lat, lng], {
+        radius: 180,
+        color: "#717c4b",
+        fillColor: "#717c4b",
+        fillOpacity: 0.08,
+        weight: 1.5,
+        dashArray: "5, 5"
+    }).addTo(map);
+    const hubIcon = L.divIcon({
+        className: "cc-pin",
+        html: '<div style="padding:3px 8px;border-radius:999px;background:#4f5d32;color:#fff;font-size:10px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);">College</div>',
+        iconSize: [54, 22],
+        iconAnchor: [27, 11]
+    });
+    const hubMarker = L.marker([lat, lng], { icon: hubIcon }).addTo(map);
+    const hubPop = document.createElement("strong");
+    hubPop.textContent = campusName;
+    hubMarker.bindPopup(hubPop);
 
     let pins = [];
     try {

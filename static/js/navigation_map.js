@@ -2,8 +2,9 @@
     const mapEl = document.getElementById("cleanup-nav-map");
     if (!mapEl) return;
 
-    const defaultLat = parseFloat(mapEl.dataset.defaultLat || "19.1246");
-    const defaultLng = parseFloat(mapEl.dataset.defaultLng || "74.1618");
+    const defaultLat = parseFloat(mapEl.dataset.defaultLat || "19.118187");
+    const defaultLng = parseFloat(mapEl.dataset.defaultLng || "74.174388");
+    const campusName = mapEl.dataset.campusName || "College Campus";
     const spotsContainer = document.getElementById("spots-sidebar");
     const navBanner = document.getElementById("nav-route-banner");
     const locateBtn = document.getElementById("btn-locate-me");
@@ -23,6 +24,26 @@
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors",
     }).addTo(map);
+
+    L.circle([defaultLat, defaultLng], {
+        radius: 180,
+        color: "#717c4b",
+        fillColor: "#717c4b",
+        fillOpacity: 0.08,
+        weight: 1.5,
+        dashArray: "5, 5",
+    }).addTo(map);
+
+    const campusHubIcon = L.divIcon({
+        className: "cc-pin",
+        html: `<div style="padding:3px 9px;border-radius:999px;background:#4f5d32;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.35);">College Campus</div>`,
+        iconSize: [96, 24],
+        iconAnchor: [48, 12],
+    });
+    const campusHubMarker = L.marker([defaultLat, defaultLng], { icon: campusHubIcon }).addTo(map);
+    const campusPop = document.createElement("strong");
+    campusPop.textContent = campusName;
+    campusHubMarker.bindPopup(campusPop);
 
     let markersLayer = L.layerGroup().addTo(map);
     let routeLayer = L.layerGroup().addTo(map);
