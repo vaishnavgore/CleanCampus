@@ -73,7 +73,14 @@
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="form-group" style="margin-bottom:0.65rem;">
                         <label style="font-size:0.8rem;">Cleanup Proof Photo (optional for Resolved)</label>
-                        <input type="file" name="resolved_image" accept="image/*" capture="environment" class="form-control">
+                        <div class="proof-upload-box">
+                            <label class="proof-upload-label" style="margin:0;">
+                                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                                <span>Snap / Attach Proof</span>
+                                <input type="file" name="resolved_image" accept="image/*" capture="environment" data-proof-input style="display:none;">
+                            </label>
+                            <img class="proof-thumb-mini" alt="Proof preview" data-proof-preview>
+                        </div>
                     </div>
                     <div class="form-group" style="margin-bottom:0.75rem;">
                         <input type="text" name="note" class="form-control" placeholder="Add field note (e.g. Bin emptied &amp; sanitized)">
@@ -96,19 +103,43 @@
 
 {% block scripts %}
 <script>
-document.getElementById("btn-sort-nearby").addEventListener("click", function () {
-    if (!navigator.geolocation) {
-        alert("Geolocation is not supported in this browser.");
-        return;
+(function () {
+    const sortBtn = document.getElementById("btn-sort-nearby");
+    if (sortBtn) {
+        sortBtn.addEventListener("click", function () {
+            if (!navigator.geolocation) {
+                if (window.ccToast) window.ccToast("Geolocation is not supported in this browser.", "warning");
+                return;
+            }
+            sortBtn.disabled = true;
+            sortBtn.textContent = "Locating...";
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                const url = new URL(window.location.href);
+                url.searchParams.set("lat", pos.coords.latitude.toFixed(6));
+                url.searchParams.set("lng", pos.coords.longitude.toFixed(6));
+                window.location.href = url.toString();
+            }, function () {
+                sortBtn.disabled = false;
+                sortBtn.textContent = "Sort Nearest to Me";
+                if (window.ccToast) window.ccToast("Please allow GPS permission to sort nearest tasks.", "warning");
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        });
     }
-    navigator.geolocation.getCurrentPosition(function (pos) {
-        const url = new URL(window.location.href);
-        url.searchParams.set("lat", pos.coords.latitude.toFixed(6));
-        url.searchParams.set("lng", pos.coords.longitude.toFixed(6));
-        window.location.href = url.toString();
-    }, function () {
-        alert("Unable to access GPS location. Please allow location permission.");
-    }, { enableHighAccuracy: true, timeout: 10000 });
-});
+
+    document.querySelectorAll("[data-proof-input]").forEach(function (inp) {
+        inp.addEventListener("change", function () {
+            const box = inp.closest(".proof-upload-box");
+            const img = box ? box.querySelector("[data-proof-preview]") : null;
+            const file = inp.files && inp.files[0];
+            if (!img || !file) return;
+            const r = new FileReader();
+            r.onload = function (ev) {
+                img.src = ev.target.result;
+                img.style.display = "block";
+            };
+            r.readAsDataURL(file);
+        });
+    });
+})();
 </script>
 {% endblock %}

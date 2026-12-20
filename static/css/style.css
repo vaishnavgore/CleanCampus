@@ -2277,3 +2277,143 @@ th:last-child { border-top-right-radius: 10px; }
         cursor: pointer;
     }
 }
+
+
+/* =========================================================
+   Dark Mode Map Tiles, Toasts, & Interactive Polish
+   ========================================================= */
+
+[data-theme="dark"] .leaflet-tile-pane {
+    filter: invert(92%) hue-rotate(180deg) brightness(94%) contrast(90%) saturate(75%);
+}
+
+/* Floating Toast Notification Stack */
+.toast-stack {
+    position: fixed;
+    right: 1.15rem;
+    bottom: 1.15rem;
+    z-index: 2200;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: min(360px, calc(100vw - 2rem));
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.72rem 1rem;
+    border-radius: 13px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    animation: toastIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.toast-success { background: var(--accent); color: #ffffff; }
+.toast-warning { background: var(--warning); color: #ffffff; }
+.toast-danger  { background: var(--danger); color: #ffffff; }
+
+.toast.is-leaving {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+/* Upvote Voted State */
+[data-upvote-id].is-voted {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--accent);
+}
+
+/* Styled Staff Proof Upload Pill */
+.proof-upload-box {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.proof-upload-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.46rem 0.85rem;
+    border-radius: 10px;
+    border: 1.5px dashed var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.proof-upload-label:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--accent);
+}
+
+.proof-thumb-mini {
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    display: none;
+}
+
+/* Scroll to Top Button */
+.scroll-top-btn {
+    position: fixed;
+    right: 1.15rem;
+    bottom: 1.15rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s;
+    z-index: 950;
+}
+
+.scroll-top-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.scroll-top-btn:hover {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
+@media (max-width: 860px) {
+    .toast-stack {
+        right: 0.85rem;
+        left: 0.85rem;
+        bottom: 5.2rem;
+        max-width: none;
+    }
+
+    .scroll-top-btn {
+        bottom: 5.2rem;
+        right: 0.85rem;
+    }
+}

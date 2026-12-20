@@ -14,6 +14,21 @@
         return meta ? meta.getAttribute("content") : "";
     }
 
+    // Floating Toast Helper (exposed globally for page scripts)
+    function showToast(message, type) {
+        const stack = document.getElementById("toast-stack");
+        if (!stack || !message) return;
+        const el = document.createElement("div");
+        el.className = "toast" + (type ? ` toast-${type}` : "");
+        el.textContent = message;
+        stack.appendChild(el);
+        setTimeout(() => {
+            el.classList.add("is-leaving");
+            setTimeout(() => el.remove(), 220);
+        }, 2800);
+    }
+    window.ccToast = showToast;
+
     if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
@@ -39,6 +54,9 @@
         });
     }
 
+    window.addEventListener("offline", () => showToast("You are offline — cached shell active.", "warning"));
+    window.addEventListener("online", () => showToast("Back online!", "success"));
+
     // Native-feel top progress indicator for page transitions
     const progressEl = document.getElementById("nav-progress");
     function startNavProgress() {
@@ -54,6 +72,17 @@
     document.addEventListener("submit", function () {
         startNavProgress();
     });
+
+    // Scroll-to-top FAB
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+    if (scrollTopBtn) {
+        window.addEventListener("scroll", function () {
+            scrollTopBtn.classList.toggle("visible", window.scrollY > 360);
+        }, { passive: true });
+        scrollTopBtn.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+        });
+    }
 
     // Smooth numeric count-up for KPI values
     function animateCountUp(el) {
@@ -178,6 +207,20 @@
             return;
         }
 
+        const shareBtn = e.target.closest("[data-share-url]");
+        if (shareBtn) {
+            const url = shareBtn.getAttribute("data-share-url") || window.location.href;
+            const title = shareBtn.getAttribute("data-share-title") || "CleanCampus Report";
+            if (navigator.share) {
+                navigator.share({ title: title, url: url }).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(url)
+                    .then(() => showToast("Ticket link copied to clipboard!", "success"))
+                    .catch(() => showToast("Copy failed — copy URL from address bar.", "warning"));
+            }
+            return;
+        }
+
         const closeFlash = e.target.closest("[data-close-flash]");
         if (closeFlash) {
             const flash = closeFlash.parentElement;
@@ -209,11 +252,15 @@
                     if (countEl && typeof data.upvotes === "number") {
                         countEl.textContent = data.upvotes;
                     }
+                    upvoteBtn.classList.add("is-voted");
                     if (data.already_voted) {
                         upvoteBtn.title = "You already confirmed this issue";
+                        showToast("You already confirmed this issue.", "warning");
+                    } else {
+                        showToast("Confirmed! Priority vote added.", "success");
                     }
                 })
-                .catch(() => {});
+                .catch(() => showToast("Could not update vote right now.", "danger"));
         }
     });
 })();

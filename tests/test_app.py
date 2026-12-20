@@ -296,6 +296,46 @@ class CleanCampusSecurityAndFeatureTestCase(unittest.TestCase):
         self.assertIn(b"Vaishnav Gore", profile.data)
         self.assertIn(b"Eco-Rank", profile.data)
 
+        # Submit a photo report, then resolve it with proof photo -> interactive slider renders
+        csrf_rep = self._get_csrf("/report")
+        before_img = _make_jpeg_bytes(with_gps=True)
+        rep = self.client.post(
+            "/report",
+            data={
+                "csrf_token": csrf_rep,
+                "area": "Canteen",
+                "category": "Overflowing Bin",
+                "severity": "High",
+                "description": "Before/After slider verification ticket",
+                "image": (BytesIO(before_img), "before.jpg"),
+            },
+            content_type="multipart/form-data",
+            follow_redirects=False,
+        )
+        self.assertEqual(rep.status_code, 302)
+        report_url = rep.headers["Location"]
+        report_id = int(report_url.rstrip("/").split("/")[-1])
+
+        self.client.post("/auth/logout", data={"csrf_token": csrf_rep})
+        self._login("staff@cleancampus.edu", "staff123")
+        csrf_st = self._get_csrf("/staff/")
+        after_img = _make_jpeg_bytes(with_gps=False)
+        self.client.post(
+            f"/staff/update/{report_id}",
+            data={
+                "csrf_token": csrf_st,
+                "status": "Resolved",
+                "note": "Proof attached",
+                "resolved_image": (BytesIO(after_img), "after.jpg"),
+            },
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+        detail = self.client.get(f"/reports/{report_id}")
+        self.assertEqual(detail.status_code, 200)
+        self.assertIn(b"data-ba-compare", detail.data)
+        self.assertIn(b"data-share-url", detail.data)
+
 
 if __name__ == "__main__":
     unittest.main()

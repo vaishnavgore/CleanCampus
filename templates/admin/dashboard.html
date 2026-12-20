@@ -87,10 +87,22 @@
 <section class="card">
     <div class="card-header-bar">
         <h3>Dispatch &amp; Ticket Management</h3>
-        <span class="badge badge-assigned num">{{ reports|length }} tickets</span>
+        <span id="admin-ticket-count" class="badge badge-assigned num">{{ reports|length }} tickets</span>
+    </div>
+    <div class="grid-2" style="gap:0.65rem;margin-bottom:0.85rem;align-items:center;">
+        <div class="input-icon-wrap">
+            <svg class="ico ico-sm input-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="admin-ticket-search" type="text" class="form-control" placeholder="Quick filter by ticket ID, area, or description...">
+        </div>
+        <div class="chip-row">
+            <button type="button" class="chip active" data-admin-status="">All</button>
+            {% for s in status_levels %}
+                <button type="button" class="chip" data-admin-status="{{ s }}">{{ s }}</button>
+            {% endfor %}
+        </div>
     </div>
     <div class="table-wrap">
-        <table>
+        <table id="admin-dispatch-table">
             <thead>
                 <tr>
                     <th>Ticket</th>
@@ -103,7 +115,7 @@
             </thead>
             <tbody>
                 {% for r in reports %}
-                    <tr>
+                    <tr data-ticket-row data-status="{{ r.status }}" data-search="{{ (r.ticket_code ~ ' ' ~ r.area ~ ' ' ~ r.category ~ ' ' ~ r.description)|lower }}">
                         <td>
                             <strong class="mono"><a href="{{ url_for('main.report_detail', report_id=r.id) }}">{{ r.ticket_code }}</a></strong><br>
                             <small class="muted">{{ r.created_at|dt }}</small>
@@ -321,6 +333,39 @@
 
     renderCharts();
     window.addEventListener("cleancampus:theme", renderCharts);
+
+    // Instant client-side ticket search & status chips
+    const searchEl = document.getElementById("admin-ticket-search");
+    const countEl = document.getElementById("admin-ticket-count");
+    const rows = Array.from(document.querySelectorAll("#admin-dispatch-table tbody tr[data-ticket-row]"));
+    let activeStatus = "";
+
+    function applyAdminFilter() {
+        const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+        let shown = 0;
+        rows.forEach((tr) => {
+            const st = tr.getAttribute("data-status") || "";
+            const text = tr.getAttribute("data-search") || "";
+            const matchStatus = !activeStatus || st === activeStatus;
+            const matchQuery = !q || text.includes(q);
+            const ok = matchStatus && matchQuery;
+            tr.style.display = ok ? "" : "none";
+            if (ok) shown += 1;
+        });
+        if (countEl) {
+            countEl.textContent = `${shown} ticket${shown === 1 ? "" : "s"}`;
+        }
+    }
+
+    if (searchEl) searchEl.addEventListener("input", applyAdminFilter);
+    document.querySelectorAll("[data-admin-status]").forEach((btn) => {
+        btn.addEventListener("click", function () {
+            document.querySelectorAll("[data-admin-status]").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeStatus = btn.getAttribute("data-admin-status") || "";
+            applyAdminFilter();
+        });
+    });
 })();
 </script>
 {% endblock %}

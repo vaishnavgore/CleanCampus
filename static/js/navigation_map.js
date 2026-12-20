@@ -31,10 +31,10 @@
     let currentReports = [];
 
     const STATUS_COLORS = {
-        Pending: "#d97706",
-        Assigned: "#2563eb",
-        "In Progress": "#7c3aed",
-        Resolved: "#059669",
+        Pending: "#b45309",
+        Assigned: "#0369a1",
+        "In Progress": "#6d28d9",
+        Resolved: "#717c4b",
         Rejected: "#dc2626",
     };
 
@@ -158,6 +158,20 @@
                 return Object.assign({}, r, { distance_m: d, walk_min: Math.max(1, Math.round(d / 75)) });
             });
             list.sort((a, b) => a.distance_m - b.distance_m);
+        }
+
+        const nearestOpen = userPos ? list.find((r) => ["Pending", "Assigned", "In Progress"].includes(r.status)) : null;
+        if (nearestOpen) {
+            navBanner.textContent = "";
+            const info = document.createElement("span");
+            info.textContent = `Live GPS active · Nearest open spot: ${nearestOpen.area} (${nearestOpen.distance_m}m)`;
+            navBanner.appendChild(info);
+            const quickBtn = document.createElement("button");
+            quickBtn.type = "button";
+            quickBtn.className = "btn btn-sm btn-primary";
+            quickBtn.textContent = "Route Nearest";
+            quickBtn.addEventListener("click", () => navigateToReport(nearestOpen));
+            navBanner.appendChild(quickBtn);
         }
 
         if (list.length === 0) {

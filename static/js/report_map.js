@@ -16,6 +16,9 @@
     const fileInput = document.getElementById("image-input");
     const uploadZone = document.getElementById("upload-zone");
     const previewImg = document.getElementById("image-preview");
+    const clearPhotoBtn = document.getElementById("btn-clear-photo");
+    const submitBtn = document.getElementById("btn-submit-report");
+    const reportForm = uploadZone ? uploadZone.closest("form") : null;
 
     function getCsrfToken() {
         const meta = document.querySelector('meta[name="csrf-token"]');
@@ -107,6 +110,7 @@
         reader.onload = function (ev) {
             previewImg.src = ev.target.result;
             previewImg.style.display = "block";
+            if (clearPhotoBtn) clearPhotoBtn.style.display = "inline-flex";
         };
         reader.readAsDataURL(file);
 
@@ -177,6 +181,25 @@
                 fileInput.files = dt.files;
                 handleSelectedFile(e.dataTransfer.files[0]);
             }
+        });
+    }
+
+    if (clearPhotoBtn) {
+        clearPhotoBtn.addEventListener("click", function () {
+            if (fileInput) fileInput.value = "";
+            if (cameraInput) cameraInput.value = "";
+            if (previewImg) {
+                previewImg.src = "";
+                previewImg.style.display = "none";
+            }
+            clearPhotoBtn.style.display = "none";
+        });
+    }
+
+    if (reportForm && submitBtn) {
+        reportForm.addEventListener("submit", function () {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting report...";
         });
     }
 
